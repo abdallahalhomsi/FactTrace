@@ -195,7 +195,7 @@ export default function LoginScreen({ navigation }: Props) {
                 styles.button,
                 styles.outlineButton,
               ]}
-              onPress={() => navigation.navigate('Home')}
+              onPress={() => navigation.popTo('Home')}
             >
               <Text style={styles.buttonText}>
                 Continue as Guest
@@ -269,7 +269,7 @@ const createStyles = (
       marginTop: -8,
       marginBottom: 24,
       color: COLORS.textSecondary,
-      fontSize: 13,
+      fontSize: 14,
       lineHeight: 19,
     },
 

@@ -4,6 +4,7 @@ import { OcrResult } from "../types/shared";
 import { GOOGLE_CONFIG } from "../config/google";
 import path from "path";
 import fs from "fs";
+import sharp from "sharp";
 
 const MIN_TEXT_LENGTH = 10;
 const MIN_CONFIDENCE = 0.5;
@@ -54,7 +55,7 @@ export function cleanOcrText(rawText: string): string {
  * Tesseract OCR. Pure JS, no native build.
  * Tesseract returns confidence 0–100; normalized to 0–1 here.
  */
-export async function tesseractOcr(imageBuffer: Buffer): Promise<OcrResult> {
+export async function tesseractOcr(imageBuffer: Buffer, retry = false): Promise<OcrResult> {
   //errorhandler is required: without it tesseract throws worker errors outside
   //our try/catch, which crashes the whole server
   let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
@@ -64,7 +65,20 @@ export async function tesseractOcr(imageBuffer: Buffer): Promise<OcrResult> {
       cacheMethod: "none", //do not write a copy of the model into the project folder
       errorHandler: () => {}, //errors still reach the catch below through the rejected promise
     });
-    const { data } = await worker.recognize(imageBuffer);
+    // Keep the original aspect ratio and bound the decoded size. Retry uses a different threshold.
+    let prepared = imageBuffer;
+    try {
+      const input = sharp(imageBuffer, { limitInputPixels: 25_000_000 }).rotate();
+      const metadata = await input.metadata();
+      const longest = Math.max(metadata.width ?? 1, metadata.height ?? 1);
+      const scale = Math.min(2, 3200 / longest);
+      let pipeline = input.resize({ width: Math.max(1, Math.round((metadata.width ?? 1) * scale)), height: Math.max(1, Math.round((metadata.height ?? 1) * scale)), fit: "inside" }).flatten({ background: "white" }).greyscale().normalise();
+      pipeline = retry ? pipeline.threshold(155) : pipeline.sharpen();
+      prepared = await pipeline.png().toBuffer();
+    } catch (err) {
+      console.warn("[ocr] preprocessing unavailable; using original photo", (err as Error).message);
+    }
+    const { data } = await worker.recognize(prepared);
 
     const text = cleanOcrText(data.text ?? ""); //cleanup also trims
     
@@ -182,13 +196,14 @@ export async function cloudVisionOcr(imageBuffer: Buffer): Promise<OcrResult> {
  * Main entry point. Calls the primary engine; falls back to Tesseract on
  * failure or NO_TEXT. Always returns OcrResult.
  */
-export async function ocr(imageBuffer: Buffer): Promise<OcrResult> {
-  if (GOOGLE_CONFIG.ocrPrimary === "cloud_vision") {
+export async function ocr(imageBuffer: Buffer, retry = false): Promise<OcrResult> {
+  if (GOOGLE_CONFIG.ocrPrimary === "cloud_vision" && !retry) {
     const primary = await cloudVisionOcr(imageBuffer);
-    if (primary.success && primary.error !== "NO_TEXT") {
-      return primary;
-    }
-    return tesseractOcr(imageBuffer);
+    if (primary.success && primary.error === null) return primary;
+    const fallback = await tesseractOcr(imageBuffer);
+    if (fallback.success && (!primary.success || (fallback.error === null && primary.error !== null))) return fallback;
+    return primary.success ? primary : fallback;
   }
-  return tesseractOcr(imageBuffer);
+  // A retry changes the recognition pipeline instead of repeating identical work.
+  return tesseractOcr(imageBuffer, retry);
 }

@@ -93,7 +93,7 @@ export default function ProfileScreen({ navigation }: Props) {
           onPress={() =>
             navigation.canGoBack()
               ? navigation.goBack()
-              : navigation.navigate('Home')
+              : navigation.popTo('Home')
           }
         >
           <Ionicons
@@ -267,7 +267,7 @@ export default function ProfileScreen({ navigation }: Props) {
                 styles.outlineButton,
               ]}
               onPress={() =>
-                navigation.navigate('Home')
+                navigation.popTo('Home')
               }
             >
               <Text style={styles.buttonText}>

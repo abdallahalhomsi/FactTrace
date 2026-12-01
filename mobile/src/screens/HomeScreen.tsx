@@ -620,7 +620,7 @@ export default function HomeScreen({ navigation, route }: Props) {
             <Text
               style={styles.tagline}
             >
-              Check the claim. Explore the evidence.
+              Find sources. Decide whether to trust.
             </Text>
           </View>
 
@@ -660,128 +660,22 @@ export default function HomeScreen({ navigation, route }: Props) {
           }}
           style={styles.heroCard}
         >
-          <View
-            style={
-              styles.heroCircleLarge
-            }
-          />
-
-          <View
-            style={
-              styles.heroCircleSmall
-            }
-          />
-
           <Text
             style={
               styles.heroTitle
             }
           >
-            Facts deserve{'\n'}a closer
-            look.
+            Check a claim
           </Text>
-
-          <View
-            style={styles.heroLabel}
-          >
-            <Ionicons
-              name="shield-checkmark-outline"
-              size={16}
-              color="#DCEBFF"
-            />
-
-            <Text
-              style={
-                styles.heroLabelText
-              }
-            >
-              VERIFY WITH EVIDENCE
-            </Text>
-          </View>
 
           <Text
             style={
               styles.heroDescription
             }
           >
-            Capture a claim, inspect its
-            sources and make a more
-            informed decision.
+            FactTrace finds sources about a claim. You decide whether to trust it.
           </Text>
 
-          <View style={styles.stepsRow}>
-            <View style={styles.step}>
-              <View
-                style={styles.stepIcon}
-              >
-                <Ionicons
-                  name="camera-outline"
-                  size={16}
-                  color={COLORS.white}
-                />
-              </View>
-
-              <Text
-                style={
-                  styles.stepText
-                }
-              >
-                Scan
-              </Text>
-            </View>
-
-            <Ionicons
-              name="chevron-forward"
-              size={16}
-              color="#8FB5DB"
-            />
-
-            <View style={styles.step}>
-              <View
-                style={styles.stepIcon}
-              >
-                <Ionicons
-                  name="document-text-outline"
-                  size={16}
-                  color={COLORS.white}
-                />
-              </View>
-
-              <Text
-                style={
-                  styles.stepText
-                }
-              >
-                Review
-              </Text>
-            </View>
-
-            <Ionicons
-              name="chevron-forward"
-              size={16}
-              color="#8FB5DB"
-            />
-
-            <View style={styles.step}>
-              <View
-                style={styles.stepIcon}
-              >
-                <Ionicons
-                  name="search-outline"
-                  size={16}
-                  color={COLORS.white}
-                />
-              </View>
-
-              <Text
-                style={
-                  styles.stepText
-                }
-              >
-                Evidence
-              </Text>
-            </View>
-          </View>
         </LinearGradient>
 
         {/* RESUME WALKTHROUGH */}
@@ -1306,120 +1200,6 @@ export default function HomeScreen({ navigation, route }: Props) {
           </View>
         ) : null}
 
-        {/* WHY FACTTRACE */}
-        <View
-          style={styles.whySection}
-        >
-          <Text
-            style={styles.whyTitle}
-          >
-            Why FactTrace?
-          </Text>
-
-          <View
-            style={
-              styles.whyCardsRow
-            }
-          >
-            <View
-              style={styles.whyCard}
-            >
-              <View
-                style={
-                  styles.whyIconBlue
-                }
-              >
-                <Ionicons
-                  name="link-outline"
-                  size={20}
-                  color={COLORS.blue}
-                />
-              </View>
-
-              <Text
-                style={
-                  styles.whyCardTitle
-                }
-              >
-                Source-first
-              </Text>
-
-              <Text
-                style={
-                  styles.whyCardText
-                }
-              >
-                See where the evidence
-                comes from.
-              </Text>
-            </View>
-
-            <View
-              style={styles.whyCard}
-            >
-              <View
-                style={
-                  styles.whyIconOrange
-                }
-              >
-                <Ionicons
-                  name="analytics-outline"
-                  size={20}
-                  color="#D97706"
-                />
-              </View>
-
-              <Text
-                style={
-                  styles.whyCardTitle
-                }
-              >
-                Transparent
-              </Text>
-
-              <Text
-                style={
-                  styles.whyCardText
-                }
-              >
-                Understand match strength.
-              </Text>
-            </View>
-
-            <View
-              style={styles.whyCard}
-            >
-              <View
-                style={
-                  styles.whyIconGreen
-                }
-              >
-                <Ionicons
-                  name="person-outline"
-                  size={20}
-                  color="#16855A"
-                />
-              </View>
-
-              <Text
-                style={
-                  styles.whyCardTitle
-                }
-              >
-                You decide
-              </Text>
-
-              <Text
-                style={
-                  styles.whyCardText
-                }
-              >
-                Evidence supports your
-                judgment.
-              </Text>
-            </View>
-          </View>
-        </View>
       </ScrollView>
 
       {/* WALKTHROUGH */}
@@ -1470,7 +1250,7 @@ export default function HomeScreen({ navigation, route }: Props) {
           message={
             walkthroughMode ===
             'welcome'
-              ? 'Take a short guided tour of checking a claim and reviewing evidence.'
+              ? 'FactTrace finds sources about a claim. You decide whether to trust it. This short tour shows how to check a claim and inspect evidence.'
               : walkthroughMode ===
                   'complete'
                 ? "You're ready to use FactTrace!"
@@ -1653,7 +1433,7 @@ const createStyles = (
     heroLabelText: {
       color: '#DCEBFF',
       marginLeft: 6,
-      fontSize: 11,
+      fontSize: 14,
       fontWeight: '700',
       letterSpacing: 0.7,
     },
@@ -1691,7 +1471,7 @@ const createStyles = (
       marginLeft: 5,
       marginRight: 7,
       color: '#DCE8F4',
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '600',
     },
 
@@ -1742,7 +1522,7 @@ const createStyles = (
     scanButtonSubtitle: {
       marginTop: 2,
       color: '#DCE8FF',
-      fontSize: 12,
+      fontSize: 14,
     },
 
     /* SECONDARY */
@@ -1818,8 +1598,8 @@ const createStyles = (
       marginTop: 5,
       color:
         COLORS.textSecondary,
-      fontSize: 11.5,
-      lineHeight: 16,
+      fontSize: 14.5,
+      lineHeight: 19,
     },
 
     studyActionContainer: {
@@ -1892,7 +1672,7 @@ const createStyles = (
       marginTop: 2,
       color:
         COLORS.textSecondary,
-      fontSize: 11.5,
+      fontSize: 14.5,
     },
 
     /* ACCOUNT */
@@ -1938,8 +1718,8 @@ const createStyles = (
       marginTop: 2,
       color:
         COLORS.textSecondary,
-      fontSize: 10.5,
-      lineHeight: 14,
+      fontSize: 14.5,
+      lineHeight: 19,
     },
 
     loginButton: {
@@ -1955,7 +1735,7 @@ const createStyles = (
 
     loginButtonText: {
       color: COLORS.blue,
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -2039,7 +1819,7 @@ const createStyles = (
       marginTop: 2,
       color:
         COLORS.textSecondary,
-      fontSize: 9.5,
-      lineHeight: 12,
+      fontSize: 14.5,
+      lineHeight: 19,
     },
   });

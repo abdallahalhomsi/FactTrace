@@ -1902,9 +1902,7 @@ export default function BrowserComparisonScreen({
                 },
               ]}
               onPress={() =>
-                navigation.navigate(
-                  'Home',
-                )
+                navigation.popTo('Home')
               }
             >
               <Text
@@ -2095,7 +2093,7 @@ const createStyles = (
       marginTop: 3,
       color:
         COLORS.textSecondary,
-      fontSize: 13,
+      fontSize: 14,
     },
 
     notice: {
@@ -2108,7 +2106,7 @@ const createStyles = (
     noticeText: {
       color:
         COLORS.textPrimary,
-      fontSize: 13,
+      fontSize: 14,
       lineHeight: 19,
     },
 
@@ -2191,7 +2189,7 @@ const createStyles = (
     primaryButtonText: {
       color:
         COLORS.white,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -2212,7 +2210,7 @@ const createStyles = (
     secondaryButtonText: {
       color:
         COLORS.textPrimary,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -2278,7 +2276,7 @@ const createStyles = (
     verdictText: {
       color:
         COLORS.textPrimary,
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -2318,7 +2316,7 @@ const createStyles = (
     exportText: {
       color:
         COLORS.blue,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
   });

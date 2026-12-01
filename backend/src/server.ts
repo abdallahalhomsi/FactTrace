@@ -5,11 +5,16 @@ import { ENV } from "./config/env"; //settings (also loads .env)
 import { createApp } from "./app"; //the express app
 import { checkConnection } from "./db/mysql"; //checks mysql is reachable before loading claims
 import { loadClaims } from "./services/claim.service"; //reads the claims from mysql into memory
+import fs from "fs";
+import { GOOGLE_CONFIG } from "./config/google";
 const app = createApp(); //build the app
 
 //the claims must be loaded before the first request, otherwise every claim would look like a no match
 //so the server stops with a clear message if mysql is not reachable or the claims are missing
 async function start(): Promise<void> {
+  if (GOOGLE_CONFIG.ocrPrimary !== "cloud_vision") console.warn("[ocr] Tesseract selected as primary engine.");
+  else if (!fs.existsSync(GOOGLE_CONFIG.credentialsPath)) console.warn("[ocr] Cloud Vision credentials missing; sessions will use Tesseract fallback. Configure GOOGLE_APPLICATION_CREDENTIALS before evaluation.");
+  else console.log("[ocr] Cloud Vision key file present; authentication will be checked on first OCR request.");
   try {
     await checkConnection();
     const count = await loadClaims();

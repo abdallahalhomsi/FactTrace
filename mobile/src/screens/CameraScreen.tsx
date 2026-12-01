@@ -32,9 +32,9 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 
-import {
-  NativeStackScreenProps,
-} from '@react-navigation/native-stack';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { ThemeColors } from '../constants/app';
 import { RootStackParamList } from '../navigation/types';
@@ -42,11 +42,7 @@ import { verifyClaim } from '../services/verificationService';
 import { createHistoryEntryId } from '../services/historyService';
 import { useAppTheme } from '../theme/AppTheme';
 
-type Props =
-  NativeStackScreenProps<
-    RootStackParamList,
-    'Camera'
-  >;
+
 
 //a FactTrace QR marker holds a claim id, as "claim_11" or "facttrace:claim_11"
 const QR_CLAIM_PATTERN = /^(?:facttrace:)?(claim_\d{1,4})$/i;
@@ -157,10 +153,9 @@ function mapPreviewFrameToPhoto(
   };
 }
 
-export default function CameraScreen({
-  navigation,
-  route,
-}: Props) {
+export default function CameraScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'Camera'>>();
+  const route = useRoute<RouteProp<RootStackParamList, 'Camera'>>();
   const {
     colors: COLORS,
     isDark,
@@ -356,9 +351,7 @@ export default function CameraScreen({
       ) {
         navigation.goBack();
       } else {
-        navigation.navigate(
-          'Home',
-        );
+        navigation.popTo('Home');
       }
     };
 
@@ -785,7 +778,7 @@ export default function CameraScreen({
           >
             {cameraMode === 'qr'
               ? 'Point the camera at the QR code on a claim card.'
-              : 'Only content inside this frame will be scanned.'}
+              : 'Frame printed or on-screen text. Handwriting is not reliably supported.'}
           </Text>
         </View>
 
@@ -967,7 +960,7 @@ const createStyles = (
     studyLabel: {
       marginTop: 2,
       color: '#D5E0EA',
-      fontSize: 11,
+      fontSize: 14,
       fontWeight: '600',
     },
 
@@ -1041,7 +1034,7 @@ const createStyles = (
     outsideGuideNote: {
       marginTop: 16,
       color: '#FFFFFF',
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
       textAlign: 'center',
       textShadowColor:
@@ -1103,7 +1096,7 @@ const createStyles = (
     captureHint: {
       marginBottom: 16,
       color: '#FFFFFF',
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '600',
       textAlign: 'center',
       textShadowColor:

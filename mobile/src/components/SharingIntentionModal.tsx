@@ -159,7 +159,7 @@ export default function SharingIntentionModal({
               styles.description
             }
           >
-            Choose one response from 1 to 7.
+            We ask this to understand whether checking a claim changes what people would share. Choose one response from 1 to 7.
           </Text>
 
           <View

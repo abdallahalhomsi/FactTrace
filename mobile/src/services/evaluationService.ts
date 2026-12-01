@@ -8,7 +8,8 @@ const PARTICIPANT_ID_PATTERN = /^P\d{1,3}$/i;
 
 // Extra study fields are optional so existing app/guest evaluations keep working.
 // The backend accepts these fields on POST /api/decisions.
-export type EvaluationPayload = Omit<DecisionRequest, 'participantId'> & {
+export type EvaluationPayload = Omit<DecisionRequest, 'participantId' | 'sharingIntention'> & {
+  sharingIntention?: DecisionRequest['sharingIntention'];
   clientRecordId?: string;
   trialIndex?: number;
   isPractice?: boolean;
@@ -72,7 +73,7 @@ function isEvaluationRecord(value: unknown): value is EvaluationRecord {
     typeof r.serverMessage === 'string' &&
     typeof r.claimText === 'string' &&
     ['trust', 'dont_trust', 'unsure'].includes(String(r.decision)) &&
-          [
+    ((!r.participantId && r.sharingIntention === undefined) || [
         '1',
         '2',
         '3',
@@ -84,7 +85,7 @@ function isEvaluationRecord(value: unknown): value is EvaluationRecord {
         String(
           r.sharingIntention,
         ),
-      ) &&
+      )) &&
     (r.localTrialKey === undefined || typeof r.localTrialKey === 'string') &&
     (r.localTrialNumber === undefined ||
       (typeof r.localTrialNumber === 'number' &&
@@ -291,6 +292,10 @@ export function saveEvaluationDecision(
       candidateId && PARTICIPANT_ID_PATTERN.test(candidateId)
         ? candidateId.toUpperCase()
         : undefined;
+
+    if (participantId && decision.sharingIntention === undefined) {
+      throw new Error("Study decisions require a sharing response.");
+    }
 
     // Only reuse a local record belonging to the exact same on-device trial.
     // A new study session/new trial must use a NEW localTrialKey.

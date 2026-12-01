@@ -77,31 +77,31 @@ function getMatchTheme(status: MatchStatus): MatchTheme {
   switch (status) {
     case 'strong_match':
       return {
-        label: 'STRONG MATCH',
+        label: 'Close wording match found',
         icon: 'ellipse',
-        title: 'Relevant evidence found',
+        title: 'Review the sources',
         description:
-          'FactTrace found a closely matching claim and relevant evidence for you to review.',
+          'A closely matching claim is available. Review the sources before deciding.',
         ...neutral,
       };
 
     case 'weak_match':
       return {
-        label: 'POSSIBLE MATCH',
+        label: 'Similar claim found — check wording',
         icon: 'contrast',
-        title: 'Possible evidence found',
+        title: 'Check the matched claim',
         description:
-          'FactTrace found evidence that may be related to your claim. Check that it is the claim you saw, and review the sources carefully.',
+          'Compare the matched wording with your claim before using the sources.',
         ...neutral,
       };
 
     case 'no_match':
       return {
-        label: 'NO MATCH',
+        label: 'Not in our set',
         icon: 'ellipse-outline',
-        title: 'No close match found',
+        title: 'No matching claim in our set',
         description:
-          'FactTrace could not find a closely matching claim. Try changing the wording or scanning another claim.',
+          'No close match was found in our prepared set. This does not mean the claim is false.',
         ...neutral,
       };
   }
@@ -423,10 +423,7 @@ export default function VerificationResultsScreen({
 
   const matchTheme = getMatchTheme(result.matchStatus);
   const hasEvidence = result.evidence.length > 0;
-  const matchScore =
-    result.matchScore !== undefined
-      ? `${Math.round(result.matchScore)}%`
-      : '—';
+  const [showMatchHelp, setShowMatchHelp] = useState(false);
 
   const handleOpenSource = async (sourceId: string) => {
     if (
@@ -529,11 +526,10 @@ export default function VerificationResultsScreen({
       try {
         await saveWalkthroughState({
           status: 'in_progress',
-          step: 'result_sharing',
+          step: 'history',
         });
         setDecision(value);
-        setTourStep('result_sharing');
-        setIsSharingModalVisible(true);
+        navigation.reset({ index: 0, routes: [{ name: 'Home', params: { walkthroughContinue: true } }] });
       } catch (error) {
         console.warn(
           'Could not save walkthrough decision progress.',
@@ -557,7 +553,8 @@ export default function VerificationResultsScreen({
 
     verdictSelectedAt.current = decidedAt ?? new Date().toISOString();
     setDecision(value);
-    setIsSharingModalVisible(true);
+    if (studyContext) setIsSharingModalVisible(true);
+    else await handleSharingIntention(null, value);
   };
 
   const resultFocused = useIsFocused();
@@ -577,7 +574,8 @@ export default function VerificationResultsScreen({
   const normalDecisionBusy = normalMode && (normalHardware.connecting || normalHardware.busy || Boolean(normalHardware.pending));
 
   const handleSharingIntention = async (
-    intention: SharingIntention,
+    intention: SharingIntention | null,
+    selectedDecision: Decision = decision,
   ) => {
     if (isWalkthrough) {
       setSharingIntention(intention);
@@ -610,8 +608,9 @@ export default function VerificationResultsScreen({
 
     if (
       evaluationSubmissionAttempted.current ||
-      !decision ||
+      !selectedDecision ||
       !evaluation ||
+      (Boolean(studyContext) && intention === null) ||
       isSubmittingEvaluation
     ) {
       return;
@@ -645,10 +644,10 @@ export default function VerificationResultsScreen({
               : null,
           appVersion: APP_VERSION,
           decision:
-            decision === 'dont-trust'
+            selectedDecision === 'dont-trust'
               ? 'dont_trust'
-              : decision,
-          sharingIntention: intention,
+              : selectedDecision,
+          ...(intention !== null ? { sharingIntention: intention } : {}),
 
           // Backend expects evidence source IDs for FactTrace trials.
           sourcesOpened: sourcesAtDecision.current
@@ -740,7 +739,7 @@ export default function VerificationResultsScreen({
         response.localTrialNumber ?? null,
       );
 
-      if (response.serverStatus === 'submitted') {
+      if (response.serverStatus === 'submitted' || (!studyContext && response.serverStatus === 'not_submitted')) {
         setEvaluationComplete(true);
         setRetryRecordId(null);
       }
@@ -780,7 +779,7 @@ export default function VerificationResultsScreen({
             Evidence Results
           </Text>
           <Text style={styles.headerSubtitle}>
-            Review the match and supporting sources
+            Review sources and decide whether to trust
           </Text>
         </View>
         <View style={styles.headerSpacer} />
@@ -804,50 +803,6 @@ export default function VerificationResultsScreen({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* PROGRESS */}
-        <View style={styles.progressRow}>
-          <View style={styles.progressItem}>
-            <View style={styles.progressComplete}>
-              <Ionicons
-                name="checkmark"
-                size={15}
-                color={COLORS.white}
-              />
-            </View>
-            <Text style={styles.progressCompleteText}>
-              Capture
-            </Text>
-          </View>
-
-          <View style={styles.progressLineActive} />
-
-          <View style={styles.progressItem}>
-            <View style={styles.progressComplete}>
-              <Ionicons
-                name="checkmark"
-                size={15}
-                color={COLORS.white}
-              />
-            </View>
-            <Text style={styles.progressCompleteText}>
-              Review
-            </Text>
-          </View>
-
-          <View style={styles.progressLineActive} />
-
-          <View style={styles.progressItem}>
-            <View style={styles.progressCurrent}>
-              <Text style={styles.progressCurrentNumber}>
-                3
-              </Text>
-            </View>
-            <Text style={styles.progressCurrentText}>
-              Evidence
-            </Text>
-          </View>
-        </View>
-
         {/* YOUR CLAIM */}
         <View style={styles.claimCard}>
           <View style={styles.claimTop}>
@@ -914,36 +869,22 @@ export default function VerificationResultsScreen({
                 </Text>
               </View>
 
-              <View
-                style={styles.matchScore}
-                accessible
-                accessibilityLabel={
-                    result.matchScore === undefined
-                      ? 'Claim wording match unavailable'
-                      : `${matchScore} claim wording match, not a truth rating`
-                  }
-              >
-                <Text style={styles.matchScoreNumber}>
-                  {matchScore}
-                </Text>
-                <Text style={styles.matchScoreLabel}>
-                  Claim wording match
-                </Text>
-              </View>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="What does the claim match mean?" accessibilityState={{ expanded: showMatchHelp }} onPress={() => setShowMatchHelp(v => !v)} style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <Ionicons name="help-circle-outline" size={26} color="#FFFFFF" />
+              </TouchableOpacity>
             </View>
 
             <Text style={styles.matchTitle}>
               {matchTheme.title}
             </Text>
             <Text style={styles.matchDescription}>
-              {result.explanation ||
-                matchTheme.description}
+              {matchTheme.description}
+              {result.weakReason === 'low_ocr_confidence' || result.weakReason === 'both' ? ' The captured text may contain errors.' : ''}
             </Text>
 
-            {result.matchScore !== undefined && (
-              <Text style={styles.matchScoreNote}>
-                Measures wording similarity to a claim in the dataset, not whether the claim is true.
-              </Text>
+            <Text style={styles.matchScoreNote}>Wording match, not a truth rating.</Text>
+            {showMatchHelp && (
+              <Text style={styles.matchScoreNote}>This shows how closely the wording matches a claim we prepared. It does not tell you whether the claim is true.</Text>
             )}
 
             {result.matchedClaim && (
@@ -1020,7 +961,7 @@ export default function VerificationResultsScreen({
 
         {/* EVIDENCE HEADER */}
         <View style={styles.sectionHeader}>
-          <View>
+          <View style={{ flex: 1, paddingRight: 8 }}>
             <Text style={styles.sectionTitle}>
               Evidence
             </Text>
@@ -1031,7 +972,7 @@ export default function VerificationResultsScreen({
             </Text>
           </View>
 
-          <View style={styles.sourceCount}>
+          <View style={[styles.sourceCount, { flexShrink: 0 }]}>
             <Text style={styles.sourceCountText}>
               {result.evidence.length}{' '}
               {result.evidence.length === 1
@@ -1062,6 +1003,8 @@ export default function VerificationResultsScreen({
               }}
             >
               <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`View source details: ${source.sourceName}, ${source.title}`}
                 activeOpacity={0.82}
                 style={styles.evidenceCard}
                 onPress={() =>
@@ -1097,10 +1040,10 @@ export default function VerificationResultsScreen({
                     </Text>
                     <Text style={styles.sourceMeta}>
                       {source.organization ||
-                        'Published source'}
+                        'Source type not recorded'}
                       {source.publicationDate
                         ? ` • ${source.publicationDate}`
-                        : ''}
+                        : ' • Date not recorded'}
                     </Text>
                   </View>
 
@@ -1122,18 +1065,8 @@ export default function VerificationResultsScreen({
                 </Text>
 
                 <View style={styles.evidenceFooter}>
-                  <View style={styles.provenanceChip}>
-                    <Ionicons
-                      name="link-outline"
-                      size={14}
-                      color={COLORS.blue}
-                    />
-                    <Text style={styles.provenanceText}>
-                      Source details available
-                    </Text>
-                  </View>
                   <Text style={styles.readMore}>
-                    View source
+                    View source details
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -1152,8 +1085,7 @@ export default function VerificationResultsScreen({
               No evidence found
             </Text>
             <Text style={styles.emptyText}>
-              Try changing the wording of the claim
-              or scan a different statement.
+              No close match was found in the curated set. You can check another source or try a different claim.
             </Text>
           </View>
         )}
@@ -1191,17 +1123,20 @@ export default function VerificationResultsScreen({
                 {normalHardware.pending && (
                   <>
                     <Text style={styles.decisionSubtitle}>
-                      You chose {normalHardware.pending === 'dont_trust' ? 'Don’t Trust' : normalHardware.pending === 'trust' ? 'Trust' : 'Unsure'}. Recorded.
+                      Selected: {normalHardware.pending === 'dont_trust' ? 'Don’t Trust' : normalHardware.pending === 'trust' ? 'Trust' : 'Unsure'}. Confirm to save, or change your decision.
                     </Text>
                     <TouchableOpacity accessibilityRole="button" disabled={normalHardware.busy}
                       style={{ padding: 12, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12 }}
                       onPress={() => void normalHardware.undo()}>
-                      <Text style={styles.decisionSubtitle}>Wrong button? Undo ({normalHardware.seconds})</Text>
+                      <Text style={styles.decisionSubtitle}>Change decision</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity accessibilityRole="button" disabled={normalHardware.busy} onPress={normalHardware.confirm} style={{ padding: 14, backgroundColor: COLORS.blue, borderRadius: 12, alignItems: 'center' }}>
+                      <Text style={{ color: COLORS.white, fontSize: 16, fontWeight: '700' }}>Save decision</Text>
                     </TouchableOpacity>
                   </>
                 )}
                 {normalHardware.finalChoice && <Text style={styles.decisionSubtitle}>Retry the same recorded decision to finish saving.</Text>}
-                {normalHardware.canFallback && !normalHardware.pending && (
+                {normalHardware.canFallback && (
                   <TouchableOpacity accessibilityRole="button" disabled={normalHardware.busy}
                     onPress={normalHardware.useScreenOnly}
                     style={{ padding: 12, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12 }}>
@@ -1406,6 +1341,9 @@ export default function VerificationResultsScreen({
           </TouchableOpacity>
         )}
 
+        {evaluationComplete && decision && (
+          <Text accessibilityLiveRegion="polite" style={styles.evaluationStatus}>Your decision: {decision === "dont-trust" ? "Don’t Trust" : decision === "trust" ? "Trust" : "Unsure"} (saved)</Text>
+        )}
         {evaluationStatus ? (
           <Text
             accessibilityRole="alert"
@@ -1504,7 +1442,7 @@ export default function VerificationResultsScreen({
                     return;
                   }
 
-                  navigation.navigate('Home');
+                  navigation.popTo('Home');
                 }}
               >
                 <Text style={styles.homeButtonText}>
@@ -1515,11 +1453,11 @@ export default function VerificationResultsScreen({
           )}
       </ScrollView>
 
-      {(hasEvaluation || isWalkthrough) && (
+      {hasEvaluation && Boolean(studyContext) && (
         <SharingIntentionModal
           visible={isSharingModalVisible}
           isSubmitting={isSubmittingEvaluation}
-          onSelect={handleSharingIntention}
+          onSelect={intention => void handleSharingIntention(intention)}
           practice={isWalkthrough}
           onSkip={
             isWalkthrough
@@ -1553,7 +1491,7 @@ export default function VerificationResultsScreen({
             }
             message={
               tourStep === 'result_match'
-                ? 'This is a fictional 92% claim wording match. A strong match means similar wording — it does NOT prove the claim is true. Always inspect evidence.'
+                ? 'This is a fictional practice match. Similar wording does not prove the claim is true. Always inspect evidence.'
                 : tourStep === 'result_source'
                   ? 'Tap the highlighted practice source to inspect its details. This example is not a real publication.'
                   : tourStep === 'result_decision'
@@ -1634,7 +1572,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   headerSubtitle: {
     marginTop: 2,
     color: COLORS.textSecondary,
-    fontSize: 11.5,
+    fontSize: 14.5,
   },
   headerSpacer: { width: 45 },
   progressRow: {
@@ -1672,13 +1610,13 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   progressCompleteText: {
     marginTop: 4,
     color: COLORS.blue,
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: '700',
   },
   progressCurrentText: {
     marginTop: 4,
     color: COLORS.textPrimary,
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: '700',
   },
   progressLineActive: {
@@ -1713,7 +1651,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   claimLabel: {
     marginLeft: 9,
     color: COLORS.textSecondary,
-    fontSize: 10.5,
+    fontSize: 14.5,
     fontWeight: '800',
     letterSpacing: 0.8,
   },
@@ -1768,6 +1706,8 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
     alignItems: 'center',
     borderWidth: 1,
     borderRadius: 10,
+    flex: 1,
+    minWidth: 0,
     paddingHorizontal: 10,
     paddingVertical: 6,
   },
@@ -1775,7 +1715,8 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
     marginRight: 6,
   },
   matchBadgeText: {
-    fontSize: 12,
+    flexShrink: 1,
+    fontSize: 15,
     fontWeight: '800',
     letterSpacing: 0.7,
   },
@@ -1790,13 +1731,13 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   matchScoreLabel: {
     marginTop: -1,
     color: '#C7D6E6',
-    fontSize: 12,
+    fontSize: 14,
   },
   matchScoreNote: {
     marginTop: 10,
     color: '#C7D6E6',
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontSize: 14.5,
+    lineHeight: 19,
     maxWidth: '96%',
   },
   noticeBox: {
@@ -1813,7 +1754,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   noticeText: {
     flex: 1,
     color: COLORS.textSecondary,
-    fontSize: 13.5,
+    fontSize: 14.5,
     lineHeight: 19,
   },
   factCheckCard: {
@@ -1827,7 +1768,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   },
   factCheckLabel: {
     color: COLORS.textMuted,
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '800',
     letterSpacing: 0.6,
   },
@@ -1843,7 +1784,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   },
   factCheckNote: {
     color: COLORS.textSecondary,
-    fontSize: 13,
+    fontSize: 14,
     lineHeight: 18,
   },
   factCheckButton: {
@@ -1871,8 +1812,8 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   matchDescription: {
     marginTop: 7,
     color: '#C7D6E6',
-    fontSize: 12.5,
-    lineHeight: 17,
+    fontSize: 14.5,
+    lineHeight: 19,
     maxWidth: '92%',
   },
   matchedClaimBox: {
@@ -1885,15 +1826,15 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   },
   matchedClaimLabel: {
     color: '#AFC8E0',
-    fontSize: 9.5,
+    fontSize: 14.5,
     fontWeight: '800',
     letterSpacing: 0.7,
   },
   matchedClaimText: {
     marginTop: 5,
     color: '#E7F0F8',
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 14,
+    lineHeight: 19,
     fontWeight: '600',
   },
 
@@ -1913,7 +1854,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   sectionSubtitle: {
     marginTop: 2,
     color: COLORS.textSecondary,
-    fontSize: 11,
+    fontSize: 14,
   },
   sourceCount: {
     paddingHorizontal: 9,
@@ -1923,7 +1864,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   },
   sourceCountText: {
     color: COLORS.blue,
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: '700',
   },
 
@@ -1970,7 +1911,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   sourceMeta: {
     marginTop: 2,
     color: COLORS.textMuted,
-    fontSize: 10,
+    fontSize: 14,
   },
   evidenceTitle: {
     marginTop: 12,
@@ -1981,8 +1922,8 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   evidencePreview: {
     marginTop: 5,
     color: COLORS.textSecondary,
-    fontSize: 11.5,
-    lineHeight: 16,
+    fontSize: 14.5,
+    lineHeight: 19,
   },
   evidenceFooter: {
     marginTop: 12,
@@ -2001,7 +1942,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   provenanceText: {
     marginLeft: 5,
     color: COLORS.blue,
-    fontSize: 9.5,
+    fontSize: 14.5,
     fontWeight: '600',
   },
   readMore: {
@@ -2037,8 +1978,8 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   emptyText: {
     marginTop: 6,
     color: COLORS.textSecondary,
-    fontSize: 12,
-    lineHeight: 17,
+    fontSize: 14,
+    lineHeight: 19,
     textAlign: 'center',
   },
 
@@ -2053,7 +1994,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   decisionSubtitle: {
     marginTop: 3,
     color: COLORS.textSecondary,
-    fontSize: 11,
+    fontSize: 14,
   },
   decisionButtons: {
     flexDirection: 'row',
@@ -2080,7 +2021,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   decisionButtonText: {
     marginTop: 7,
     color: COLORS.textPrimary,
-    fontSize: 11,
+    fontSize: 14,
     fontWeight: '700',
   },
   trustSelected: {
@@ -2142,7 +2083,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   evidenceButtonSubtitle: {
     marginTop: 2,
     color: '#DCE8FF',
-    fontSize: 10.5,
+    fontSize: 14.5,
   },
 
   /* SCAN AGAIN */
@@ -2164,7 +2105,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   scanAgainPrimaryText: {
     marginLeft: 7,
     color: COLORS.white,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   homeButton: {
@@ -2179,7 +2120,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   },
   homeButtonText: {
     color: COLORS.textPrimary,
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
   },
   evaluationStatus: {

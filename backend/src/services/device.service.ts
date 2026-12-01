@@ -71,7 +71,8 @@ function requireNormal(id: string): NormalSession {
 function normalStatus(session: NormalSession) {
   return { state: session.state, trialIndex: session.index, decision: session.decision,
     deviceOnline: Date.now() - lastPollAt <= ONLINE_WINDOW_MS,
-    undoMsLeft: session.decision ? Math.max(0, UNDO_WINDOW_MS - (Date.now() - session.pressedAt)) : 0 };
+    // Normal decisions are editable until explicit app confirmation; this legacy field is only a study timer.
+    undoMsLeft: 0 };
 }
 export function startNormalSession(id: string, state: DeviceLight) {
   if (current.participantId !== null) throw new AppError("DEVICE_CONFLICT", "Study trial owns the device");
@@ -106,8 +107,8 @@ export function recordNormalScreenDecision(id: string, decision: string) {
 }
 export function undoNormalDecision(id: string) {
   const session = requireNormal(id);
-  if (!session.decision || Date.now() - session.pressedAt > UNDO_WINDOW_MS) {
-    throw new AppError("DEVICE_CONFLICT", "No decision to undo or too late");
+  if (!session.decision) {
+    throw new AppError("DEVICE_CONFLICT", "No decision to undo");
   }
   session.decision = null;
   session.pressedAt = 0;

@@ -298,7 +298,7 @@ export default function DeviceDecisionPanel({
         >
           <Ionicons name="checkmark-circle-outline" size={24} color={COLORS.blue} />
           <Text style={styles.title}>
-            You chose {DEVICE_DECISION_LABELS[pending.decision]}. Recorded.
+            Selected: {DEVICE_DECISION_LABELS[pending.decision]}. You can undo before the timer ends.
           </Text>
         </View>
 
@@ -331,7 +331,7 @@ export default function DeviceDecisionPanel({
         <View style={styles.row}>
           <Ionicons name="checkmark-circle-outline" size={24} color={COLORS.blue} />
           <Text style={styles.title}>
-            You chose {DEVICE_DECISION_LABELS[decision]}. Recorded.
+            Your decision: {DEVICE_DECISION_LABELS[decision]} (recorded)
           </Text>
         </View>
       </View>

@@ -163,7 +163,7 @@ export default function SignUpScreen({
             onPress={() =>
               navigation.canGoBack()
                 ? navigation.goBack()
-                : navigation.navigate('Home')
+                : navigation.popTo('Home')
             }
           >
             <Ionicons
@@ -472,7 +472,7 @@ const createStyles = (
     label: {
       marginBottom: 7,
       color: COLORS.textPrimary,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -513,7 +513,7 @@ const createStyles = (
     errorText: {
       flex: 1,
       color: COLORS.red,
-      fontSize: 12.5,
+      fontSize: 14.5,
       lineHeight: 18,
     },
 
@@ -575,7 +575,7 @@ const createStyles = (
     note: {
       marginTop: 20,
       color: COLORS.textMuted,
-      fontSize: 12,
+      fontSize: 14,
       lineHeight: 18,
       textAlign: 'center',
       paddingHorizontal: 10,

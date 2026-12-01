@@ -23,6 +23,7 @@ function getApiError(
 export async function extractTextFromImage(
   imageUri: string,
   isStudyTrial = false,
+  retry = false,
 ): Promise<OcrResponse> {
   try {
     const formData = new FormData();
@@ -38,7 +39,7 @@ export async function extractTextFromImage(
       {
         method: 'POST',
         body: formData,
-        headers: { 'X-FactTrace-Mode': isStudyTrial ? 'study' : 'normal' },
+        headers: { 'X-FactTrace-Mode': isStudyTrial ? 'study' : 'normal', 'X-FactTrace-OCR-Retry': retry ? '1' : '0' },
       },
     );
 
@@ -74,6 +75,7 @@ export async function extractTextFromImage(
     ) {
       return {
         success: false,
+        data: { extractedText: ocrResult.text ?? '', confidence: ocrResult.confidence, engine: ocrResult.engine, ocrError: ocrResult.error },
         error:
           ocrResult.error === 'NO_TEXT'
             ? 'No readable text was detected in the image.'

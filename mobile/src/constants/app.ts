@@ -36,7 +36,7 @@ export const LIGHT_COLORS: ThemeColors = {
 
   // Higher-contrast values from Mazen's accessibility review.
   textSecondary: '#475569',
-  textMuted: '#64748B',
+  textMuted: '#5B6B82',
 
   white: '#FFFFFF',
 

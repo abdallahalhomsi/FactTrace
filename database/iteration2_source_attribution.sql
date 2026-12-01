@@ -1,0 +1,11 @@
+-- Apply once to the existing database; safe to rerun.
+-- Does not delete rows, decisions, hardware events or participant records.
+START TRANSACTION;
+UPDATE evidence SET summary = 'Snopes (via Yahoo News) rated this Mostly True: the tower does expand in heat, but only by millimetres, not the 15 cm often shared online.' WHERE evidence_id = 'ev_02b' AND summary = 'Rated Mostly True: the tower does expand in heat, but only by millimetres, not the 15 cm often shared online.';
+UPDATE evidence SET summary = 'Africa Check found no scientific evidence links 5G to COVID-19, and the idea conflicts with basic biology.' WHERE evidence_id = 'ev_26a' AND summary = 'False: no scientific evidence links 5G to COVID-19, and the idea conflicts with basic biology.';
+UPDATE evidence SET summary = 'VOA (Polygraph.info) rated the claim false: mirrors left on the Moon still reflect lasers fired from Earth, and the crews brought back about 382 kg of Moon rock.' WHERE evidence_id = 'ev_27a' AND summary = 'Rated false: mirrors left on the Moon still reflect lasers fired from Earth, and the crews brought back about 382 kg of Moon rock.';
+UPDATE evidence SET summary = 'Newschecker calls the warning about the Martinelli video a viral hoax.' WHERE evidence_id = 'ev_31b' AND summary = 'Calls the warning about the Martinelli video a viral hoax.';
+UPDATE evidence SET summary = 'Britannica reports that the mass suicide myth is false; Disney''s 1958 film White Wilderness staged lemmings being pushed off a cliff.' WHERE evidence_id = 'ev_34a' AND summary = 'The mass suicide myth is false; Disney''s 1958 film White Wilderness staged lemmings being pushed off a cliff.';
+UPDATE evidence SET summary = 'Snopes rated the claim false: the shared figure is about genes with matching functions, not identical DNA.' WHERE evidence_id = 'ev_48b' AND summary = 'Rated false: the shared figure is about genes with matching functions, not identical DNA.';
+COMMIT;
+SELECT evidence_id, summary FROM evidence WHERE evidence_id IN ('ev_02b','ev_26a','ev_27a','ev_31b','ev_34a','ev_48b');

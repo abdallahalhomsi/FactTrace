@@ -32,17 +32,16 @@ function readableDate(isoDate: string | null): string | undefined {
   if (!isoDate) return undefined; //no date stored
   const date = new Date(`${isoDate}T00:00:00Z`); //read as utc so the month never shifts with time zones
   if (Number.isNaN(date.getTime())) return undefined; //badly stored date, better to hide it than show nonsense
-  return date.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  return date.toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 }
 
 //plain words on how sure the match is, so users can recognise an uncertain match
 function describeMatch(match: MatchResult): string {
-  const percent = Math.round(match.score * 100); //score as a percentage
-  if (match.status === "MATCH") return `This closely matches a claim in our curated dataset (${percent}% word overlap).`;
+  if (match.status === "MATCH") return `This closely matches a claim in our curated dataset.`;
   if (match.status === "NO_MATCH") return "We could not find this claim in our curated dataset."; //also used for unknown qr codes
   if (match.reason === "low_ocr_confidence") return "This matches a claim in our dataset, but the scanned text may have been misread. Check that it is the claim you saw.";
-  if (match.reason === "both") return `This only partly matches a claim in our dataset (${percent}% word overlap), and the scanned text may have been misread. Check that it is the claim you saw.`;
-  return `This only partly matches a claim in our dataset (${percent}% word overlap). Check that it is the claim you saw.`;
+  if (match.reason === "both") return `This only partly matches a claim in our dataset, and the scanned text may have been misread. Check that it is the claim you saw.`;
+  return `This only partly matches a claim in our dataset. Check that it is the claim you saw.`;
 }
 
 //joins each evidence item with its source into one card, in the frontend's field names
@@ -52,6 +51,9 @@ function toEvidenceCards(claim: ClaimDetail): VerifyEvidence[] {
   for (const e of claim.evidence) {
     const s = sourcesById.get(e.sourceId); //the source this evidence comes from
     if (!s) continue; //evidence pointing to a missing source is skipped instead of breaking the screen
+    // Older databases contain unattributed verdict summaries; attribute them at display time.
+    const attributed = ["ev_02b", "ev_26a", "ev_27a", "ev_31b", "ev_34a", "ev_48b"].includes(e.id) && /^(?:Rated (?:Mostly True|false):|False:|The mass suicide myth is false;|Calls the warning)/i.test(e.summary)
+      ? `${s.outlet}: ${e.summary}` : e.summary;
     cards.push({
       id: e.id,
       sourceId: s.id,
@@ -60,8 +62,8 @@ function toEvidenceCards(claim: ClaimDetail): VerifyEvidence[] {
       organization: SOURCE_TYPE_LABEL[s.type],
       author: s.author ?? undefined, //left out instead of null, matching the frontend's optional field
       publicationDate: readableDate(s.publishedAt),
-      summary: e.summary,
-      evidenceText: e.summary, //the mock data has one text per evidence, the real database can store a longer one later
+      summary: attributed,
+      evidenceText: attributed, //the mock data has one text per evidence, the real database can store a longer one later
       originalUrl: s.url,
       provenance: `${s.outlet} → FactTrace curated dataset`,
       isPrimary: s.isPrimary,

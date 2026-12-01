@@ -16,8 +16,9 @@ import {
 
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import type { RouteProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 import { RootStackParamList } from '../navigation/types';
 import { ThemeColors } from '../constants/app';
@@ -35,17 +36,11 @@ import {
   recordEvidenceSourceOpened,
 } from '../services/evidenceTrackingService';
 
-type Props = NativeStackScreenProps<
-  RootStackParamList,
-  'EvidenceDetails'
->;
-
 type TourStep = 'evidence_details' | 'evidence_return';
 
-export default function EvidenceDetailsScreen({
-  navigation,
-  route,
-}: Props) {
+export default function EvidenceDetailsScreen() {
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList, 'EvidenceDetails'>>();
+  const route = useRoute<RouteProp<RootStackParamList, 'EvidenceDetails'>>();
   const { colors: COLORS, isDark } = useAppTheme();
 
   const styles = useMemo(
@@ -370,85 +365,9 @@ export default function EvidenceDetailsScreen({
           </View>
         ) : null}
 
-        <LinearGradient
-          colors={['#102B49', '#123D67', '#17568C']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.heroCard}
-        >
-          <View style={styles.heroCircleLarge} />
-          <View style={styles.heroCircleSmall} />
-
-          <View style={styles.heroIcon}>
-            <Ionicons
-              name="reader-outline"
-              size={25}
-              color={COLORS.white}
-            />
-          </View>
-
-          <Text style={styles.heroTitle}>
-            {selectedSource
-              ? 'Inspect the source'
-              : 'Explore the evidence'}
-          </Text>
-
-          <Text style={styles.heroDescription}>
-            {selectedSource
-              ? 'Review the source information, evidence, publication details and provenance.'
-              : 'Review each source, its publication details, and the evidence connected to the matched claim.'}
-          </Text>
-
-          <View style={styles.heroStats}>
-            <View style={styles.heroStat}>
-              <Text style={styles.heroStatNumber}>
-                {selectedSource
-                  ? 1
-                  : result.evidence.length}
-              </Text>
-
-              <Text style={styles.heroStatLabel}>
-                {selectedSource
-                  ? 'Source'
-                  : 'Sources'}
-              </Text>
-            </View>
-
-            <View style={styles.heroDivider} />
-
-            <View style={styles.heroStat}>
-              <Text style={styles.heroStatNumber}>
-                {result.matchScore !== undefined
-                  ? `${Math.round(result.matchScore)}%`
-                  : '—'}
-              </Text>
-
-              {/* text similarity to a dataset claim, not a truth rating */}
-              <Text style={styles.heroStatLabel}>
-                Claim wording match
-              </Text>
-            </View>
-
-            <View style={styles.heroDivider} />
-
-            <View style={styles.heroStat}>
-              <Ionicons
-                name="link-outline"
-                size={19}
-                color="#DCEBFF"
-              />
-
-              <Text style={styles.heroStatLabel}>
-                Traceable
-              </Text>
-            </View>
-          </View>
-          {result.matchScore !== undefined && (
-            <Text style={styles.matchScoreNote}>
-              Measures wording similarity, not whether the claim is true.
-            </Text>
-          )}
-        </LinearGradient>
+        <Text style={{ fontSize: 14, color: COLORS.textSecondary, marginBottom: 12 }}>
+          {selectedSource ? 'Inspect the publisher and article before deciding.' : `${displayedSources.length} evidence source${displayedSources.length === 1 ? '' : 's'}`}
+        </Text>
 
         <View style={styles.claimCard}>
           <View style={styles.claimHeader}>
@@ -476,7 +395,7 @@ export default function EvidenceDetailsScreen({
           </Text>
         </View>
 
-        {result.matchedClaim ? (
+        {result.matchedClaim && (result.matchStatus === "weak_match" || result.matchedClaim.trim() !== result.originalClaim.trim()) ? (
           <View style={styles.matchedClaimCard}>
             <View style={styles.matchedClaimHeader}>
               <View style={styles.matchedClaimIcon}>
@@ -517,24 +436,12 @@ export default function EvidenceDetailsScreen({
 
                   <Text style={styles.sectionSubtitle}>
                     {source.isPrimary
-                      ? 'Main evidence linked to the claim'
-                      : 'Additional context related to the claim'}
+                      ? 'Main source linked to the matched claim'
+                      : 'Additional source linked to the matched claim'}
                   </Text>
                 </View>
 
-                {source.isPrimary ? (
-                  <View style={styles.primaryBadge}>
-                    <Ionicons
-                      name="star"
-                      size={12}
-                      color="#B66D00"
-                    />
 
-                    <Text style={styles.primaryBadgeText}>
-                      PRIMARY
-                    </Text>
-                  </View>
-                ) : null}
               </View>
 
               <View
@@ -570,25 +477,14 @@ export default function EvidenceDetailsScreen({
 
                     <Text style={styles.sourceOrganization}>
                       {source.organization ||
-                        'Published source'}
+                        'Source type not recorded'}
                     </Text>
                   </View>
 
-                  {!isWalkthrough ? (
-                    <View style={styles.verifiedSourceIcon}>
-                      <Ionicons
-                        name="checkmark-circle"
-                        size={22}
-                        color="#28A36A"
-                      />
-                    </View>
-                  ) : null}
+
                 </View>
 
                 <View style={styles.sourceTitleBlock}>
-                  <Text style={styles.sourceTitleLabel}>
-                    SOURCE TITLE
-                  </Text>
 
                   <Text style={styles.sourceTitleText}>
                     {source.title}
@@ -631,24 +527,76 @@ export default function EvidenceDetailsScreen({
 
                     <View style={styles.metadataTextArea}>
                       <Text style={styles.metadataLabel}>
-                        {source.author
-                          ? 'Author'
-                          : 'Organization'}
+                        Author
                       </Text>
 
                       <Text
                         style={styles.metadataValue}
                         numberOfLines={2}
                       >
-                        {source.author ||
-                          source.organization ||
-                          'Not available'}
+                        {source.author || 'Not recorded'}
                       </Text>
                     </View>
                   </View>
                 </View>
 
                 {/* Avoid repeating equivalent summary and evidence text. */}
+                {!isWalkthrough && source.originalUrl ? (
+                  <TouchableOpacity
+                    accessibilityRole="link"
+                    accessibilityLabel={`Open original article from ${source.sourceName}`}
+                    activeOpacity={0.85}
+                    style={
+                      source.isPrimary
+                        ? styles.openSourceButton
+                        : styles.secondarySourceButton
+                    }
+                    onPress={() => void openSource(source)}
+                  >
+                    <View
+                      style={
+                        source.isPrimary
+                          ? styles.openSourceIcon
+                          : styles.secondaryOpenSourceIcon
+                      }
+                    >
+                      <Ionicons
+                        name="open-outline"
+                        size={20}
+                        color={
+                          source.isPrimary
+                            ? COLORS.white
+                            : COLORS.blue
+                        }
+                      />
+                    </View>
+
+                    <Text
+                      style={
+                        source.isPrimary
+                          ? styles.openSourceText
+                          : styles.secondarySourceText
+                      }
+                    >
+                      Open Original Article
+                    </Text>
+
+                    <Ionicons
+                      name={
+                        source.isPrimary
+                          ? 'arrow-forward'
+                          : 'chevron-forward'
+                      }
+                      size={19}
+                      color={
+                        source.isPrimary
+                          ? COLORS.white
+                          : COLORS.blue
+                      }
+                    />
+                  </TouchableOpacity>
+                ) : null}
+
                 {hasDistinctSourceSummary(source.summary, source.evidenceText) ? (
                   <View style={styles.summaryBlock}>
                     <View style={styles.evidenceBlockHeader}>
@@ -741,15 +689,13 @@ export default function EvidenceDetailsScreen({
                       <Text style={styles.provenanceStepTitle}>
                         {isWalkthrough
                           ? 'Practice source'
-                          : 'Original publication'}
+                          : 'Publisher and publication details'}
                       </Text>
 
                       <Text style={styles.provenanceStepText}>
                         {isWalkthrough
                           ? 'This is a fictional example created for the FactTrace tutorial.'
-                          : source.organization
-                            ? `Published by ${source.organization}`
-                            : `Published by ${source.sourceName}`}
+                          : `Published by ${source.sourceName}${source.publicationDate ? ` · ${source.publicationDate}` : ' · Date not recorded'}${source.originalUrl ? ` · ${source.originalUrl.replace(/^https?:\/\//i, '').split('/')[0]}` : ''}`}
                       </Text>
                     </View>
                   </View>
@@ -775,59 +721,7 @@ export default function EvidenceDetailsScreen({
                   ) : null}
                 </View>
 
-                {!isWalkthrough && source.originalUrl ? (
-                  <TouchableOpacity
-                    activeOpacity={0.85}
-                    style={
-                      source.isPrimary
-                        ? styles.openSourceButton
-                        : styles.secondarySourceButton
-                    }
-                    onPress={() => void openSource(source)}
-                  >
-                    <View
-                      style={
-                        source.isPrimary
-                          ? styles.openSourceIcon
-                          : styles.secondaryOpenSourceIcon
-                      }
-                    >
-                      <Ionicons
-                        name="open-outline"
-                        size={20}
-                        color={
-                          source.isPrimary
-                            ? COLORS.white
-                            : COLORS.blue
-                        }
-                      />
-                    </View>
 
-                    <Text
-                      style={
-                        source.isPrimary
-                          ? styles.openSourceText
-                          : styles.secondarySourceText
-                      }
-                    >
-                      Open Original Source
-                    </Text>
-
-                    <Ionicons
-                      name={
-                        source.isPrimary
-                          ? 'arrow-forward'
-                          : 'chevron-forward'
-                      }
-                      size={19}
-                      color={
-                        source.isPrimary
-                          ? COLORS.white
-                          : COLORS.blue
-                      }
-                    />
-                  </TouchableOpacity>
-                ) : null}
               </View>
 
               {isWalkthrough &&
@@ -998,7 +892,7 @@ const createStyles = (
       color: isDark
         ? COLORS.textSecondary
         : '#785814',
-      fontSize: 12,
+      fontSize: 14,
       lineHeight: 18,
     },
 
@@ -1032,7 +926,7 @@ const createStyles = (
       flex: 1,
       marginRight: 10,
       color: COLORS.white,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -1075,7 +969,7 @@ const createStyles = (
     headerSubtitle: {
       marginTop: 2,
       color: COLORS.textSecondary,
-      fontSize: 11.5,
+      fontSize: 14.5,
     },
 
     headerSpacer: {
@@ -1137,7 +1031,7 @@ const createStyles = (
     heroDescription: {
       marginTop: 7,
       color: '#C7D6E6',
-      fontSize: 13,
+      fontSize: 14,
       lineHeight: 18,
       maxWidth: '94%',
     },
@@ -1162,14 +1056,14 @@ const createStyles = (
     matchScoreNote: {
       marginTop: 12,
       color: '#B8CDE2',
-      fontSize: 12,
-      lineHeight: 17,
+      fontSize: 14,
+      lineHeight: 19,
     },
     heroStatLabel: {
       textAlign: 'center',
       marginTop: 3,
       color: '#B8CDE2',
-      fontSize: 10.5,
+      fontSize: 14.5,
       fontWeight: '600',
     },
 
@@ -1211,7 +1105,7 @@ const createStyles = (
 
     claimLabel: {
       color: COLORS.textSecondary,
-      fontSize: 10.5,
+      fontSize: 14.5,
       fontWeight: '800',
       letterSpacing: 0.8,
     },
@@ -1266,7 +1160,7 @@ const createStyles = (
       color: isDark
         ? '#C4B5FD'
         : '#6553A6',
-      fontSize: 10.5,
+      fontSize: 14.5,
       fontWeight: '800',
       letterSpacing: 0.8,
     },
@@ -1306,7 +1200,7 @@ const createStyles = (
     sectionSubtitle: {
       marginTop: 2,
       color: COLORS.textSecondary,
-      fontSize: 11,
+      fontSize: 14,
     },
 
     primaryBadge: {
@@ -1326,7 +1220,7 @@ const createStyles = (
       color: isDark
         ? COLORS.orange
         : '#A56200',
-      fontSize: 9,
+      fontSize: 14,
       fontWeight: '800',
       letterSpacing: 0.4,
     },
@@ -1398,7 +1292,7 @@ const createStyles = (
 
     sourceTitleLabel: {
       color: COLORS.textMuted,
-      fontSize: 9.5,
+      fontSize: 14.5,
       fontWeight: '800',
       letterSpacing: 0.7,
     },
@@ -1406,7 +1300,7 @@ const createStyles = (
     sourceTitleText: {
       marginTop: 5,
       color: COLORS.textPrimary,
-      fontSize: 13,
+      fontSize: 14,
       lineHeight: 18,
       fontWeight: '700',
     },
@@ -1437,15 +1331,15 @@ const createStyles = (
 
     metadataLabel: {
       color: COLORS.textMuted,
-      fontSize: 9.5,
+      fontSize: 14.5,
       fontWeight: '600',
     },
 
     metadataValue: {
       marginTop: 2,
       color: COLORS.textPrimary,
-      fontSize: 11,
-      lineHeight: 14,
+      fontSize: 14,
+      lineHeight: 19,
       fontWeight: '600',
     },
 
@@ -1478,7 +1372,7 @@ const createStyles = (
     evidenceText: {
       marginTop: 9,
       color: COLORS.textSecondary,
-      fontSize: 12,
+      fontSize: 14,
       lineHeight: 18,
     },
 
@@ -1528,7 +1422,7 @@ const createStyles = (
     provenanceSubtitle: {
       marginTop: 2,
       color: COLORS.textSecondary,
-      fontSize: 10.5,
+      fontSize: 14.5,
     },
 
     provenanceRow: {
@@ -1559,8 +1453,8 @@ const createStyles = (
     provenanceStepText: {
       marginTop: 2,
       color: COLORS.textSecondary,
-      fontSize: 10.5,
-      lineHeight: 15,
+      fontSize: 14.5,
+      lineHeight: 19,
     },
 
     provenanceLine: {
@@ -1630,7 +1524,7 @@ const createStyles = (
       flex: 1,
       marginLeft: 9,
       color: COLORS.blue,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -1649,7 +1543,7 @@ const createStyles = (
     backToResultsText: {
       marginLeft: 8,
       color: COLORS.textPrimary,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -1684,8 +1578,8 @@ const createStyles = (
     emptyText: {
       marginTop: 6,
       color: COLORS.textSecondary,
-      fontSize: 12,
-      lineHeight: 17,
+      fontSize: 14,
+      lineHeight: 19,
       textAlign: 'center',
     },
 
@@ -1717,7 +1611,7 @@ const createStyles = (
     errorText: {
       marginTop: 7,
       color: COLORS.textSecondary,
-      fontSize: 13,
+      fontSize: 14,
       lineHeight: 19,
       textAlign: 'center',
     },
@@ -1732,7 +1626,7 @@ const createStyles = (
 
     errorButtonText: {
       color: COLORS.white,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
   });

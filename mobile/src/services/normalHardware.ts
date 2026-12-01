@@ -81,12 +81,11 @@ export function useNormalDecision(enabled: boolean, match: NormalLight,
   const final = useRef(false);
   const finalChoiceRef = useRef<{ choice: DeviceDecision; at: string } | null>(null);
   const revision = useRef(0);
-  const pendingRef = useRef<{ choice: DeviceDecision; at: string; until: number } | null>(null);
+  const pendingRef = useRef<{ choice: DeviceDecision; at: string } | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<DeviceDecision | null>(null);
-  const [seconds, setSeconds] = useState(0);
   const [message, setMessage] = useState('');
   const [canFallback, setCanFallback] = useState(false);
   const [finalChoice, setFinalChoice] = useState<DeviceDecision | null>(null);
@@ -106,9 +105,8 @@ export function useNormalDecision(enabled: boolean, match: NormalLight,
     if (!s.decision) return;
     if (!pendingRef.current || pendingRef.current.choice !== s.decision) {
       const at = new Date().toISOString();
-      pendingRef.current = { choice: s.decision, at, until: Date.now() + Math.max(0, s.undoMsLeft - 1000) };
+      pendingRef.current = { choice: s.decision, at };
       setPending(s.decision);
-      setSeconds(Math.ceil(Math.max(0, s.undoMsLeft - 1000) / 1000));
     }
   }
   useEffect(() => {
@@ -132,7 +130,7 @@ export function useNormalDecision(enabled: boolean, match: NormalLight,
         if (valid() && ready.current && !busyRef.current && revision.current === atRevision) accept(s);
       } catch {
         if (valid() && ready.current && !busyRef.current && revision.current === atRevision) {
-          setConnected(false); setCanFallback(!pendingRef.current);
+          setConnected(false); setCanFallback(true);
         }
       }
       finally { polling = false; }
@@ -142,18 +140,11 @@ export function useNormalDecision(enabled: boolean, match: NormalLight,
       .catch(() => { if (valid()) { setMessage('Hardware unavailable. You can use the on-screen buttons.'); void serial(() => post<{ ended: true }>('end', token)).catch(() => undefined); } })
       .finally(() => { if (valid()) setConnecting(false); });
     const pollingTimer = setInterval(() => void poll(), 500);
-    const countdown = setInterval(() => {
-      const p = pendingRef.current;
-      if (!valid() || !p || busyRef.current) return;
-      const left = p.until - Date.now();
-      setSeconds(Math.max(1, Math.ceil(left / 1000)));
-      if (left <= 0) finish(p.choice, p.at);
-    }, 150);
     // Keep the session leased even after a decision, until this screen is left.
     const heartbeat = setInterval(() => { if (valid() && ready.current) void status(token).catch(() => undefined); }, 15000);
     return () => {
       active = false; activeRef.current = false; tokenRef.current = null;
-      clearInterval(pollingTimer); clearInterval(countdown); clearInterval(heartbeat);
+      clearInterval(pollingTimer); clearInterval(heartbeat);
       void serial(() => post<{ ended: true }>('end', token)).catch(() => undefined);
     };
   }, [enabled, match]);
@@ -166,10 +157,10 @@ export function useNormalDecision(enabled: boolean, match: NormalLight,
     }
     const token = tokenRef.current;
     if (!token || !ready.current) {
-      // Screen-only fallback still offers the same local five-second undo window.
+      // Screen-only fallback remains editable until explicit confirmation.
       const at = new Date().toISOString();
-      pendingRef.current = { choice, at, until: Date.now() + 5000 };
-      setPending(choice); setSeconds(5);
+      pendingRef.current = { choice, at };
+      setPending(choice);
       return;
     }
     revision.current += 1; busyRef.current = true; setBusy(true); setMessage('');
@@ -184,7 +175,7 @@ export function useNormalDecision(enabled: boolean, match: NormalLight,
     const token = tokenRef.current;
     if (!pendingRef.current || busyRef.current) return;
     if (!token || !ready.current) {
-      pendingRef.current = null; setPending(null); setSeconds(0);
+      pendingRef.current = null; setPending(null);
       return;
     }
     revision.current += 1; busyRef.current = true; setBusy(true); setMessage('');
@@ -198,16 +189,21 @@ export function useNormalDecision(enabled: boolean, match: NormalLight,
           if (!s.decision) { pendingRef.current = null; setPending(null); }
           else accept(s);
         }
-      } catch { if (tokenRef.current === token) setMessage('Undo could not be confirmed. Check your connection.'); }
+      } catch { if (tokenRef.current === token) { setConnected(false); setCanFallback(true); setMessage('Could not change the device decision. Reconnect, or switch to screen-only to choose again.'); } }
     } finally { if (tokenRef.current === token) { busyRef.current = false; setBusy(false); } }
   }
+  function confirm() {
+    const p = pendingRef.current;
+    if (p && !busyRef.current) finish(p.choice, p.at);
+  }
   function useScreenOnly() {
-    if (busyRef.current || pendingRef.current || final.current) return;
+    if (busyRef.current || final.current || (pendingRef.current && !canFallback)) return;
+    pendingRef.current = null; setPending(null);
     revision.current += 1;
     ready.current = false; setConnected(false); setCanFallback(false);
     setMessage('Screen-only mode. The hardware will not confirm your decision.');
     const token = tokenRef.current;
     if (token) void serial(() => post<{ ended: true }>('end', token)).catch(() => undefined);
   }
-  return { connecting, connected, busy, pending, seconds, message, canFallback, finalChoice, choose, undo, useScreenOnly };
+  return { connecting, connected, busy, pending, message, canFallback, finalChoice, choose, undo, confirm, useScreenOnly };
 }

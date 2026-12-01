@@ -141,28 +141,6 @@ function getApiErrorMessage(
   );
 }
 
-function getFriendlyOcrEngine(
-  engine:
-    | BackendOcrResult['engine']
-    | null
-    | undefined,
-): string | null {
-  if (
-    engine ===
-    'cloud_vision'
-  ) {
-    return 'Google Cloud Vision';
-  }
-
-  if (
-    engine ===
-    'tesseract'
-  ) {
-    return 'Tesseract';
-  }
-
-  return null;
-}
 
 function normalizeText(
   value: string,
@@ -172,175 +150,9 @@ function normalizeText(
     .replace(/\s+/g, ' ');
 }
 
-function isPracticeClaim(
-  value: string,
-): boolean {
-  const words =
-    value
-      .toLowerCase()
-      .normalize('NFKD')
-      .replace(
-        /[\u0300-\u036f]/g,
-        '',
-      )
-      .match(
-        /[a-z0-9]+/g,
-      )
-      ?.map(
-        word =>
-          word.replace(
-            /s$/,
-            '',
-          ),
-      ) ?? [];
-
-  if (
-    words.includes(
-      'honey',
-    ) &&
-    words.includes(
-      'spoil',
-    )
-  ) {
-    return true;
-  }
-
-  const compact =
-    (
-      text: string,
-    ) =>
-      text
-        .toLowerCase()
-        .normalize('NFKD')
-        .replace(
-          /[\u0300-\u036f]/g,
-          '',
-        )
-        .replace(
-          /[^a-z0-9]/g,
-          '',
-        );
-
-  const input =
-    compact(
-      value,
-    );
-
-  const expected =
-    compact(
-      PRACTICE_CLAIM,
-    );
-
-  const maxEdits =
-    Math.max(
-      2,
-      Math.floor(
-        expected.length *
-          0.15,
-      ),
-    );
-
-  if (
-    Math.abs(
-      input.length -
-        expected.length,
-    ) >
-    maxEdits
-  ) {
-    return false;
-  }
-
-  let previousRow =
-    Array.from(
-      {
-        length:
-          input.length +
-          1,
-      },
-      (
-        _,
-        index,
-      ) => index,
-    );
-
-  for (
-    let expectedIndex =
-      1;
-    expectedIndex <=
-    expected.length;
-    expectedIndex++
-  ) {
-    const currentRow = [
-      expectedIndex,
-    ];
-
-    let minimum =
-      expectedIndex;
-
-    for (
-      let inputIndex =
-        1;
-      inputIndex <=
-      input.length;
-      inputIndex++
-    ) {
-      const substitutionCost =
-        expected[
-          expectedIndex -
-            1
-        ] ===
-        input[
-          inputIndex -
-            1
-        ]
-          ? 0
-          : 1;
-
-      const distance =
-        Math.min(
-          previousRow[
-            inputIndex
-          ] + 1,
-
-          currentRow[
-            inputIndex -
-              1
-          ] + 1,
-
-          previousRow[
-            inputIndex -
-              1
-          ] +
-            substitutionCost,
-        );
-
-      currentRow.push(
-        distance,
-      );
-
-      minimum =
-        Math.min(
-          minimum,
-          distance,
-        );
-    }
-
-    if (
-      minimum >
-      maxEdits
-    ) {
-      return false;
-    }
-
-    previousRow =
-      currentRow;
-  }
-
-  return (
-    previousRow[
-      input.length
-    ] <= maxEdits
-  );
+function isPracticeClaim(value: string): boolean {
+  const normalize = (text: string) => text.toLowerCase().normalize('NFC').trim().replace(/\s+/g, ' ').replace(/[.!?]+$/, '').trim();
+  return normalize(value) === normalize(PRACTICE_CLAIM);
 }
 
 export default function ClaimReviewScreen({
@@ -537,14 +349,6 @@ export default function ClaimReviewScreen({
       ?.confidence ??
     null;
 
-  const confidencePercent =
-    ocrConfidence ===
-    null
-      ? null
-      : Math.round(
-          ocrConfidence *
-            100,
-        );
 
   const isLowConfidence =
     ocrConfidence !==
@@ -573,11 +377,6 @@ export default function ClaimReviewScreen({
           '',
       );
 
-  const friendlyOcrEngine =
-    getFriendlyOcrEngine(
-      ocrMetadata
-        ?.engine,
-    );
 
   const revealCheckButton =
     useCallback(
@@ -1021,7 +820,7 @@ export default function ClaimReviewScreen({
         response.data
           ?.ocrError ===
           'NO_TEXT'
-          ? 'No readable text was found in the photo. You can retake the photo or type the claim yourself.'
+          ? 'No readable text was found. Try reading again, retake, or type the claim below.'
           : 'FactTrace could not read the text in this photo. You can retry, retake the photo, or type the claim yourself.',
       );
     };
@@ -1076,7 +875,7 @@ export default function ClaimReviewScreen({
             );
 
             setOcrError(
-              'FactTrace could not extract text from this image. You can retry OCR, retake the photo, or enter the claim manually.',
+              'Could not read the photo. Retry, retake, or type the claim below.',
             );
           }
         } finally {
@@ -1100,16 +899,20 @@ export default function ClaimReviewScreen({
     isWalkthrough,
   ]);
 
+  const [retryCount, setRetryCount] = useState(0);
+  useEffect(() => { setRetryCount(0); }, [imageUri]);
+
   const handleRetryOcr =
     async () => {
       if (
         !imageUri ||
         isExtracting ||
-        isWalkthrough
+        isWalkthrough || retryCount >= 1
       ) {
         return;
       }
 
+      setRetryCount(count => count + 1);
       setIsExtracting(
         true,
       );
@@ -1123,6 +926,7 @@ export default function ClaimReviewScreen({
           await extractTextFromImage(
             imageUri,
             Boolean(studyContext),
+            true,
           );
 
         applyOcrResponse(
@@ -1141,7 +945,7 @@ export default function ClaimReviewScreen({
         );
 
         setOcrError(
-          'FactTrace could not extract text from this image. You can retry OCR, retake the photo, or enter the claim manually.',
+          'Could not read the photo. Retry, retake, or type the claim below.',
         );
       } finally {
         setIsExtracting(
@@ -1187,7 +991,7 @@ export default function ClaimReviewScreen({
         submittedClaim.trim();
 
       if (
-        !cleanedClaim ||
+        (!cleanedClaim && !isWalkthrough) ||
         isChecking ||
         isExtracting
       ) {
@@ -1203,7 +1007,7 @@ export default function ClaimReviewScreen({
           )
         ) {
           setPracticePromptFeedback(
-            'Enter the honey practice claim shown above, then tap Continue.',
+            'This walkthrough uses one fictional example. Type the example shown, or tap Use example claim.',
           );
 
           return;
@@ -1406,16 +1210,7 @@ export default function ClaimReviewScreen({
       }
     };
 
-  const buttonDisabled =
-    !claimText.trim() ||
-    isChecking ||
-    isExtracting ||
-    (
-      isWalkthrough &&
-      !isPracticeClaim(
-        claimText,
-      )
-    );
+  const buttonDisabled = isChecking || isExtracting || (!isWalkthrough && !claimText.trim());
 
   return (
     <SafeAreaView
@@ -1529,7 +1324,7 @@ export default function ClaimReviewScreen({
                   styles.headerSubtitle
                 }
               >
-                Make sure the extracted text is correct
+                Review the wording before checking evidence
               </Text>
             </View>
 
@@ -1787,7 +1582,7 @@ export default function ClaimReviewScreen({
                 {isExtracting
                   ? 'FactTrace is reading the claim from your captured image.'
                   : isFromCamera
-                    ? 'Review the OCR result and correct any mistakes before checking evidence.'
+                    ? 'Check the captured text and edit any mistakes.'
                     : 'Type or paste the exact claim you want to check.'}
               </Text>
             </View>
@@ -1818,85 +1613,20 @@ export default function ClaimReviewScreen({
                 }
               >
                 {isFromCamera
-                  ? 'OCR'
-                  : 'MANUAL'}
+                  ? 'SCAN'
+                  : 'TYPED'}
               </Text>
             </View>
           </View>
 
           {isFromCamera &&
           !isExtracting &&
-          hasOcrText ? (
+          hasOcrText && retryCount < 1 ? (
             <View
               style={
                 styles.ocrMetadataCard
               }
             >
-              <View
-                style={
-                  styles.ocrMetadataTopRow
-                }
-              >
-                <View
-                  style={
-                    styles.ocrMetadataItem
-                  }
-                >
-                  <Text
-                    style={
-                      styles.ocrMetadataLabel
-                    }
-                  >
-                    OCR ENGINE
-                  </Text>
-
-                  <Text
-                    style={
-                      styles.ocrMetadataValue
-                    }
-                  >
-                    {
-                      friendlyOcrEngine ??
-                      'OCR'
-                    }
-                  </Text>
-                </View>
-
-                <View
-                  style={
-                    styles.metadataDivider
-                  }
-                />
-
-                <View
-                  style={
-                    styles.ocrMetadataItem
-                  }
-                >
-                  <Text
-                    style={
-                      styles.ocrMetadataLabel
-                    }
-                  >
-                    CONFIDENCE
-                  </Text>
-
-                  <Text
-                    style={[
-                      styles.ocrMetadataValue,
-
-                      isLowConfidence &&
-                        styles.ocrMetadataValueWarning,
-                    ]}
-                  >
-                    {confidencePercent !==
-                    null
-                      ? `${confidencePercent}%`
-                      : 'Unavailable'}
-                  </Text>
-                </View>
-              </View>
-
               <TouchableOpacity
                 activeOpacity={
                   0.8
@@ -1929,7 +1659,7 @@ export default function ClaimReviewScreen({
                     styles.retryOcrWideText
                   }
                 >
-                  Retry OCR
+                  Try reading again
                 </Text>
               </TouchableOpacity>
             </View>
@@ -1977,12 +1707,7 @@ export default function ClaimReviewScreen({
                     styles.ocrWarningText
                   }
                 >
-                  {isPartialOcr &&
-                  isLowConfidence
-                    ? 'The OCR result may be incomplete and its confidence is low. Compare the text with the captured claim and correct any mistakes.'
-                    : isPartialOcr
-                      ? 'The OCR service reported that some text may be incomplete. Compare the extracted text with the captured claim before continuing.'
-                      : 'OCR confidence is low. Compare the extracted text with the captured claim and correct any mistakes before continuing.'}
+                  Some words may be wrong. Check the text against your photo and correct any mistakes.
                 </Text>
               </View>
             </View>
@@ -2030,7 +1755,7 @@ export default function ClaimReviewScreen({
                     styles.ocrErrorText
                   }
                 >
-                  {ocrError}
+                  {retryCount >= 1 ? "Still unable to read the photo. Type the claim in the text field below, or retake the photo." : ocrError}
                 </Text>
 
                 <View
@@ -2038,7 +1763,7 @@ export default function ClaimReviewScreen({
                     styles.ocrErrorActions
                   }
                 >
-                  <TouchableOpacity
+                  {retryCount < 1 ? (<TouchableOpacity
                     activeOpacity={
                       0.8
                     }
@@ -2066,9 +1791,9 @@ export default function ClaimReviewScreen({
                         styles.errorActionText
                       }
                     >
-                      Retry OCR
+                      Try reading again
                     </Text>
-                  </TouchableOpacity>
+                  </TouchableOpacity>) : null}
 
                   <TouchableOpacity
                     activeOpacity={
@@ -2127,7 +1852,7 @@ export default function ClaimReviewScreen({
                   }
                 >
                   {isFromCamera
-                    ? 'EXTRACTED CLAIM TEXT'
+                    ? 'CAPTURED CLAIM TEXT'
                     : 'CLAIM TEXT'}
                 </Text>
 
@@ -2193,7 +1918,7 @@ export default function ClaimReviewScreen({
                     styles.editedBadgeText
                   }
                 >
-                  Edited after OCR
+                  Text corrected
                 </Text>
               </View>
             ) : null}
@@ -2249,11 +1974,22 @@ export default function ClaimReviewScreen({
                       styles.extractingText
                     }
                   >
-                    Extracting readable text from the captured image...
+                    Reading text from the photo…
                   </Text>
                 </View>
               ) : (
                 <>
+                  {isWalkthrough && (
+                    <TouchableOpacity accessibilityRole="button" style={{ padding: 12, marginBottom: 8, borderWidth: 1, borderColor: COLORS.border, borderRadius: 10 }} onPress={() => handlePracticeClaimChange(PRACTICE_CLAIM)}>
+                      <Text style={{ color: COLORS.blue, fontSize: 15, fontWeight: "700" }}>Use example claim</Text>
+                    </TouchableOpacity>
+                  )}
+                  {isWalkthrough && practicePromptFeedback ? (
+                    <Text accessibilityRole="alert" style={{ color: COLORS.textPrimary, fontSize: 14, marginBottom: 8 }}>{practicePromptFeedback}</Text>
+                  ) : null}
+                  {isFromCamera && retryCount >= 1 && (hasOcrWarning || ocrError) ? (
+                    <Text style={{ color: COLORS.textPrimary, fontSize: 14, marginBottom: 8 }}>Type or correct the claim below, then check evidence.</Text>
+                  ) : null}
                   <TextInput
                     style={
                       styles.textInput
@@ -2317,7 +2053,7 @@ export default function ClaimReviewScreen({
                         ]}
                       >
                         {hasEditedOcrText
-                          ? 'Edited by participant'
+                          ? 'Edited text'
                           : 'Tap to edit'}
                       </Text>
                     </View>
@@ -2335,50 +2071,6 @@ export default function ClaimReviewScreen({
                   </View>
                 </>
               )}
-            </View>
-          </View>
-
-          <View
-            style={
-              styles.noteCard
-            }
-          >
-            <View
-              style={
-                styles.noteIcon
-              }
-            >
-              <Ionicons
-                name="information-circle-outline"
-
-                size={21}
-
-                color={
-                  COLORS.orange
-                }
-              />
-            </View>
-
-            <View
-              style={
-                styles.noteContent
-              }
-            >
-              <Text
-                style={
-                  styles.noteTitle
-                }
-              >
-                Check the text
-              </Text>
-
-              <Text
-                style={
-                  styles.noteText
-                }
-              >
-                Correct any OCR mistakes before continuing. FactTrace will check the text shown above, including any edits you make.
-              </Text>
             </View>
           </View>
 
@@ -2712,8 +2404,7 @@ const createStyles = (
         2,
       color:
         COLORS.textSecondary,
-      fontSize:
-        11.5,
+      fontSize: 14.5,
     },
 
     headerSpacer: {
@@ -2787,8 +2478,7 @@ const createStyles = (
         4,
       color:
         COLORS.blue,
-      fontSize:
-        10,
+      fontSize: 14,
       fontWeight:
         '700',
     },
@@ -2798,8 +2488,7 @@ const createStyles = (
         4,
       color:
         COLORS.textPrimary,
-      fontSize:
-        10,
+      fontSize: 14,
       fontWeight:
         '700',
     },
@@ -2809,8 +2498,7 @@ const createStyles = (
         4,
       color:
         COLORS.textMuted,
-      fontSize:
-        10,
+      fontSize: 14,
       fontWeight:
         '600',
     },
@@ -2920,8 +2608,7 @@ const createStyles = (
         5,
       color:
         COLORS.white,
-      fontSize:
-        10,
+      fontSize: 14,
       fontWeight:
         '700',
       letterSpacing:
@@ -2952,8 +2639,7 @@ const createStyles = (
         5,
       color:
         COLORS.textPrimary,
-      fontSize:
-        11.5,
+      fontSize: 14.5,
       fontWeight:
         '700',
     },
@@ -3012,10 +2698,8 @@ const createStyles = (
         2,
       color:
         COLORS.textSecondary,
-      fontSize:
-        10.5,
-      lineHeight:
-        15,
+      fontSize: 14.5,
+      lineHeight: 19,
     },
 
     statusBadge: {
@@ -3059,8 +2743,7 @@ const createStyles = (
     statusBadgeText: {
       color:
         COLORS.textSecondary,
-      fontSize:
-        9.5,
+      fontSize: 14.5,
       fontWeight:
         '800',
       letterSpacing:
@@ -3104,8 +2787,7 @@ const createStyles = (
     ocrMetadataLabel: {
       color:
         COLORS.textMuted,
-      fontSize:
-        9.5,
+      fontSize: 14.5,
       fontWeight:
         '800',
       letterSpacing:
@@ -3117,8 +2799,7 @@ const createStyles = (
         4,
       color:
         COLORS.textPrimary,
-      fontSize:
-        12.5,
+      fontSize: 14.5,
       fontWeight:
         '700',
     },
@@ -3156,8 +2837,7 @@ const createStyles = (
         6,
       color:
         COLORS.blue,
-      fontSize:
-        12,
+      fontSize: 14,
       fontWeight:
         '700',
     },
@@ -3223,10 +2903,8 @@ const createStyles = (
         isDark
           ? COLORS.textSecondary
           : '#956522',
-      fontSize:
-        10.5,
-      lineHeight:
-        15,
+      fontSize: 14.5,
+      lineHeight: 19,
     },
 
     ocrErrorCard: {
@@ -3288,10 +2966,8 @@ const createStyles = (
         isDark
           ? COLORS.textSecondary
           : '#8C4B47',
-      fontSize:
-        10.5,
-      lineHeight:
-        15,
+      fontSize: 14.5,
+      lineHeight: 19,
     },
 
     ocrErrorActions: {
@@ -3328,8 +3004,7 @@ const createStyles = (
         5,
       color:
         COLORS.blue,
-      fontSize:
-        11,
+      fontSize: 14,
       fontWeight:
         '700',
     },
@@ -3353,8 +3028,7 @@ const createStyles = (
     sectionLabel: {
       color:
         COLORS.textPrimary,
-      fontSize:
-        12,
+      fontSize: 14,
       fontWeight:
         '800',
       letterSpacing:
@@ -3366,8 +3040,7 @@ const createStyles = (
         3,
       color:
         COLORS.textMuted,
-      fontSize:
-        10.5,
+      fontSize: 14.5,
     },
 
     clearButton: {
@@ -3380,8 +3053,7 @@ const createStyles = (
     clearText: {
       color:
         COLORS.blue,
-      fontSize:
-        11.5,
+      fontSize: 14.5,
       fontWeight:
         '700',
     },
@@ -3418,8 +3090,7 @@ const createStyles = (
         5,
       color:
         COLORS.blue,
-      fontSize:
-        10.5,
+      fontSize: 14.5,
       fontWeight:
         '700',
     },
@@ -3495,10 +3166,8 @@ const createStyles = (
         4,
       color:
         COLORS.textSecondary,
-      fontSize:
-        11.5,
-      lineHeight:
-        16,
+      fontSize: 14.5,
+      lineHeight: 19,
       textAlign:
         'center',
     },
@@ -3532,8 +3201,7 @@ const createStyles = (
         5,
       color:
         COLORS.textMuted,
-      fontSize:
-        10,
+      fontSize: 14,
     },
 
     editableTextEdited: {
@@ -3610,10 +3278,8 @@ const createStyles = (
         isDark
           ? COLORS.textSecondary
           : '#956522',
-      fontSize:
-        10.5,
-      lineHeight:
-        14,
+      fontSize: 14.5,
+      lineHeight: 19,
     },
 
     verifyWrapper: {
@@ -3685,8 +3351,7 @@ const createStyles = (
         3,
       color:
         '#DCE8FF',
-      fontSize:
-        11,
+      fontSize: 14,
     },
 
     verificationErrorCard: {
@@ -3734,8 +3399,7 @@ const createStyles = (
         isDark
           ? COLORS.textSecondary
           : '#713B38',
-      fontSize:
-        13,
+      fontSize: 14,
       lineHeight:
         19,
     },
@@ -3747,8 +3411,7 @@ const createStyles = (
         10,
       color:
         COLORS.blue,
-      fontSize:
-        13,
+      fontSize: 14,
       fontWeight:
         '700',
     },

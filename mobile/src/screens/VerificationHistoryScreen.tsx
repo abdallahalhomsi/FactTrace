@@ -49,23 +49,23 @@ function getStatusTheme(
   switch (status) {
     case 'strong_match':
       return {
-        label: 'Strong match',
-        color: '#16855A',
-        backgroundColor: '#E8F7EF',
-        icon: 'checkmark-circle',
+        label: 'Close wording match',
+        color: colors.blue,
+        backgroundColor: colors.blueLight,
+        icon: 'ellipse',
       };
 
     case 'weak_match':
       return {
-        label: 'Weak match',
-        color: '#B96800',
-        backgroundColor: '#FFF4E2',
-        icon: 'alert-circle',
+        label: 'Similar wording',
+        color: colors.blue,
+        backgroundColor: colors.blueLight,
+        icon: 'contrast',
       };
 
     case 'no_match':
       return {
-        label: 'No match',
+        label: 'Not in our set',
         color: colors.textSecondary,
         backgroundColor: '#EEF2F6',
         icon: 'remove-circle',
@@ -214,7 +214,7 @@ export default function VerificationHistoryScreen({
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('Home');
+      navigation.popTo('Home');
     }
   }, [
     isWalkthrough,
@@ -590,7 +590,7 @@ const createStyles = (
     subtitle: {
       marginTop: 3,
       color: COLORS.textSecondary,
-      fontSize: 12,
+      fontSize: 14,
     },
 
     headerSpacer: {
@@ -620,7 +620,7 @@ const createStyles = (
       marginTop: 6,
       marginBottom: 12,
       color: COLORS.textSecondary,
-      fontSize: 13,
+      fontSize: 14,
       lineHeight: 19,
     },
 
@@ -633,7 +633,7 @@ const createStyles = (
 
     walkthroughSkipText: {
       color: COLORS.blue,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -684,7 +684,7 @@ const createStyles = (
 
     statusText: {
       marginLeft: 5,
-      fontSize: 11,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -721,7 +721,7 @@ const createStyles = (
 
     openResultText: {
       color: COLORS.blue,
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '700',
     },
 

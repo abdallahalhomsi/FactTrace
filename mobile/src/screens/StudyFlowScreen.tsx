@@ -1408,8 +1408,7 @@ export default function StudyFlowScreen({
                 styles.walkthroughText
               }
             >
-              This is the research-study flow used to compare FactTrace with
-              normal browser search. A participant receives an anonymous ID,
+              This study compares how accurately and efficiently people assess claims using FactTrace versus ordinary browser search. A participant receives an anonymous ID,
               completes a short participant information form and practice trials,
               then checks assigned claims in both conditions. The study keeps
               track of trial order, decisions, source use, timing, and sharing
@@ -1538,9 +1537,7 @@ export default function StudyFlowScreen({
               );
             }
 
-            navigation.navigate(
-              'Home',
-            );
+            navigation.popTo('Home');
           }}
 
           accessibilityRole="button"
@@ -1579,7 +1576,7 @@ export default function StudyFlowScreen({
             styles.subtitle
           }
         >
-          Guided participant flow for the FactTrace vs browser comparison.
+          Compare claim-assessment accuracy, time and source use in FactTrace and ordinary browser search.
         </Text>
 
         {error ? (
@@ -2399,6 +2396,9 @@ export default function StudyFlowScreen({
                   }
                 </Text>
 
+                {nextTrial.isPractice ? (
+                  <Text style={styles.note}>Practice: after choosing a decision, you have five seconds to undo a mistaken press. Your decision then becomes final for the study.</Text>
+                ) : null}
                 {!nextTrial.isPractice ? (
                   <View
                     style={
@@ -2642,7 +2642,7 @@ const createStyles = (
     participantCodeLabel: {
       color:
         COLORS.textMuted,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -2656,7 +2656,7 @@ const createStyles = (
     label: {
       color:
         COLORS.textPrimary,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
       marginBottom: 7,
       marginTop: 14,
@@ -2720,7 +2720,7 @@ const createStyles = (
     choiceButtonText: {
       color:
         COLORS.textMuted,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -2786,7 +2786,7 @@ const createStyles = (
       marginTop: 6,
       color:
         COLORS.textSecondary,
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '600',
     },
 
@@ -2826,7 +2826,7 @@ const createStyles = (
       marginTop: 14,
       color:
         COLORS.textMuted,
-      fontSize: 13,
+      fontSize: 14,
       lineHeight: 19,
     },
 
@@ -2905,7 +2905,7 @@ const createStyles = (
     progressLabel: {
       color:
         COLORS.textMuted,
-      fontSize: 11,
+      fontSize: 14,
       fontWeight: '700',
       textTransform:
         'uppercase',
@@ -2951,14 +2951,14 @@ const createStyles = (
     conditionText: {
       color:
         COLORS.blue,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '800',
     },
 
     claimLabel: {
       color:
         COLORS.textMuted,
-      fontSize: 12,
+      fontSize: 14,
       fontWeight: '700',
       textTransform:
         'uppercase',
@@ -2987,7 +2987,7 @@ const createStyles = (
     familiarityLabel: {
       color:
         COLORS.blue,
-      fontSize: 10,
+      fontSize: 14,
       fontWeight: '800',
       letterSpacing: 0.7,
     },
@@ -3032,7 +3032,7 @@ const createStyles = (
     familiarityButtonText: {
       color:
         COLORS.textSecondary,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
     },
 
@@ -3125,7 +3125,7 @@ const createStyles = (
     walkthroughFlowText: {
       color:
         COLORS.textPrimary,
-      fontSize: 13,
+      fontSize: 14,
       fontWeight: '700',
       lineHeight: 19,
       textAlign: 'center',
@@ -3135,7 +3135,7 @@ const createStyles = (
       marginTop: 16,
       color:
         COLORS.textMuted,
-      fontSize: 13,
+      fontSize: 14,
       lineHeight: 19,
     },
   });
