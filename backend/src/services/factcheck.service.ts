@@ -36,6 +36,7 @@ export async function factCheck(claimText: string): Promise<FactCheckResult> {
 
   // Too short to be a meaningful claim — Google's API needs real text.
   if (trimmed.length < 10) {
+    console.log("[FACT CHECK] Skipped: query too short");
     return { found: false };
   }
 
@@ -56,24 +57,24 @@ export async function factCheck(claimText: string): Promise<FactCheckResult> {
     url.searchParams.set("pageSize", "3");
     url.searchParams.set("key", apiKey);
 
+    console.log("[FACT CHECK] Requesting Google Fact Check Tools API...");
     const response = await fetch(url.toString(), {
       method: "GET",
       signal: controller.signal,
     });
 
     clearTimeout(timeout);
+    console.log("[FACT CHECK] Google HTTP status:", response.status);
 
     if (!response.ok) {
-      const body = await response.text().catch(() => "");
-      console.warn(
-        `[factcheck] HTTP ${response.status} for "${trimmed.slice(0, 50)}...": ${body.slice(0, 200)}`
-      );
+      console.warn("[FACT CHECK] Google request failed; HTTP", response.status);
       return { found: false };
     }
 
     const data = (await response.json()) as GoogleFactCheckResponse;
     const claims = data.claims ?? [];
     if (claims.length === 0) {
+      console.log("[FACT CHECK] No published fact-check returned");
       return { found: false };
     }
 
@@ -82,9 +83,11 @@ export async function factCheck(claimText: string): Promise<FactCheckResult> {
     const firstClaim = claims[0];
     const review = firstClaim.claimReview?.[0];
     if (!review) {
+      console.log("[FACT CHECK] No review in first search result");
       return { found: false };
     }
 
+    console.log("[FACT CHECK] Review returned | Publisher:", review.publisher?.name ?? review.publisher?.site ?? "Unknown", "| Article URL available:", Boolean(review.url));
     return {
       found: true,
       rating: review.textualRating,
@@ -95,12 +98,9 @@ export async function factCheck(claimText: string): Promise<FactCheckResult> {
   } catch (err) {
     clearTimeout(timeout);
     if (err instanceof Error && err.name === "AbortError") {
-      console.warn(`[factcheck] timeout after ${FACT_CHECK_TIMEOUT_MS}ms for "${trimmed.slice(0, 50)}..."`);
+      console.warn(`[FACT CHECK] Timeout after ${FACT_CHECK_TIMEOUT_MS}ms`);
     } else {
-      console.warn(
-        `[factcheck] failed for "${trimmed.slice(0, 50)}...":`,
-        err instanceof Error ? err.message : String(err)
-      );
+      console.warn("[FACT CHECK] Request failed:", err instanceof Error ? err.name : "Unknown error");
     }
     return { found: false };
   }

@@ -1582,7 +1582,11 @@ export default function ClaimReviewScreen({
                 {isExtracting
                   ? 'FactTrace is reading the claim from your captured image.'
                   : isFromCamera
-                    ? 'Check the captured text and edit any mistakes.'
+                    ? (!studyContext && !isWalkthrough && hasOcrText && ocrMetadata?.engine === 'cloud_vision'
+                        ? 'Text extracted using Google Cloud Vision. Check and edit any mistakes.'
+                        : !studyContext && !isWalkthrough && hasOcrText && ocrMetadata?.engine === 'tesseract'
+                          ? 'Text extracted using Tesseract. Check and edit any mistakes.'
+                          : 'Check the captured text and edit any mistakes.')
                     : 'Type or paste the exact claim you want to check.'}
               </Text>
             </View>

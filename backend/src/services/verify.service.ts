@@ -9,7 +9,7 @@ import { SHOW_VERDICT_HINTS } from "../config/study"; //no verdicts in the app, 
 
 //shown with every result, because the prof asked that a database match is never presented as independent verification
 export const DATASET_NOTICE =
-  "These results come from a curated set of claims prepared for this study. They are not an independent verification of the claim.";
+  "A wording match is not an independent verification of the claim. Review the original sources before deciding.";
 
 //backend match labels to the labels the frontend uses
 const STATUS_LABEL: Record<MatchResult["status"], VerifyMatchStatus> = {
@@ -76,7 +76,9 @@ function toEvidenceCards(claim: ClaimDetail): VerifyEvidence[] {
 }
 
 export async function verifyClaim(req: MatchRequest): Promise<VerifyResponse> {
+  console.log("[VERIFY] Checking local knowledge base...");
   const match = await matchClaim(req); //find the closest stored claim
+  console.log("[VERIFY] Local match:", match.status, "| Claim ID:", match.claimId ?? "none", "| Wording score:", match.score);
   const base = {
     matchStatus: STATUS_LABEL[match.status],
     matchScore: Math.round(match.score * 100), //0 to 1 becomes 0 to 100 for the frontend
@@ -87,9 +89,14 @@ export async function verifyClaim(req: MatchRequest): Promise<VerifyResponse> {
 
   //no match: nothing to show except the notice (fact check is added here later)
   if (!match.claimId) {
+    console.log("[VERIFY] Evidence source:", match.factCheck?.found && match.factCheck.url ? "Google Fact Check Tools (external published review)" : "None available");
+    if (match.factCheck?.found && match.factCheck.url) console.log("[VERIFY] External publisher:", match.factCheck.publisher ?? "Unknown");
     const unknownQr = req.source === "qr" && !req.claimText; //a qr code we do not know, with no text to show
     return {
       ...base,
+      datasetNotice: match.factCheck?.found && match.factCheck.url
+        ? "No local claim matched. An external published fact-check was retrieved through Google Fact Check Tools. Review the original article before deciding."
+        : "No local claim matched and no external published fact-check is available in this result. This does not establish whether the claim is true or false.",
       originalClaim: unknownQr ? `QR code: ${req.claimId}` : req.claimText, //never send an empty claim, the screen would show a blank card
       explanation: unknownQr
         ? "This QR code is not linked to any claim in the curated dataset."
@@ -102,12 +109,14 @@ export async function verifyClaim(req: MatchRequest): Promise<VerifyResponse> {
 
   //strong or weak match: load the claim and turn it into the results screen format
   const claim = getClaimDetail(match.claimId);
+  const evidence = toEvidenceCards(claim);
+  console.log("[VERIFY] Evidence source:", evidence.length ? "Local curated knowledge base" : "None available", "| Evidence cards:", evidence.length);
   return {
     ...base,
     originalClaim: req.claimText || claim.text, //qr scans send no text, so show the stored claim
     matchedClaim: claim.text,
     ...(SHOW_VERDICT_HINTS ? { explanation: claim.summary } : {}), //hidden in the study: the curated summary states the answer
-    evidence: toEvidenceCards(claim),
+    evidence,
     ...(match.reason ? { weakReason: match.reason } : {}), //only on weak matches
     ...(SHOW_VERDICT_HINTS ? { overallStance: claim.overallStance } : {}),
     provenanceSignals: claim.provenanceSignals,

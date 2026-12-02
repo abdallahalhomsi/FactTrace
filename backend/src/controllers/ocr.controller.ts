@@ -19,7 +19,25 @@ export async function postOcr(req: Request, res: Response): Promise<void> {
   const studyLight = req.get("X-FactTrace-Mode") !== "normal";
   if (studyLight) markProcessing();
   try {
-    const result = await ocr(imageBuffer, req.get("X-FactTrace-OCR-Retry") === "1"); //run ocr on the photo bytes in memory, nothing is saved
+    const isRetry = req.get("X-FactTrace-OCR-Retry") === "1";
+
+console.log("\n========== FACTTRACE OCR ==========");
+console.log("[OCR] Image received");
+console.log("[OCR] Retry:", isRetry ? "Yes" : "No");
+
+const result = await ocr(imageBuffer, isRetry);
+
+console.log("[OCR] Engine:", result.engine);
+console.log("[OCR] Success:", result.success);
+console.log("[OCR] Extracted text:", result.text);
+console.log(
+  "[OCR] Confidence:",
+  result.confidence !== null
+    ? `${(result.confidence * 100).toFixed(2)}%`
+    : "N/A"
+);
+console.log("[OCR] Error:", result.error ?? "None");
+console.log("===================================\n");//run ocr on the photo bytes in memory, nothing is saved
     sendSuccess(res, result); //send text, confidence, engine and error back so the app can show warnings
   } finally {
     if (studyLight) markDoneProcessing();

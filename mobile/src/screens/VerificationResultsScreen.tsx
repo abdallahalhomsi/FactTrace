@@ -97,11 +97,11 @@ function getMatchTheme(status: MatchStatus): MatchTheme {
 
     case 'no_match':
       return {
-        label: 'Not in our set',
+        label: 'No local match',
         icon: 'ellipse-outline',
-        title: 'No matching claim in our set',
+        title: 'No matching claim in our knowledge base',
         description:
-          'No close match was found in our prepared set. This does not mean the claim is false.',
+          'No close wording match was found in the local knowledge base. This does not mean the claim is false.',
         ...neutral,
       };
   }
@@ -423,6 +423,7 @@ export default function VerificationResultsScreen({
 
   const matchTheme = getMatchTheme(result.matchStatus);
   const hasEvidence = result.evidence.length > 0;
+  const hasPublishedFactCheck = result.matchStatus === 'no_match' && Boolean(result.factCheck?.found && result.factCheck?.url);
   const [showMatchHelp, setShowMatchHelp] = useState(false);
 
   const handleOpenSource = async (sourceId: string) => {
@@ -820,6 +821,11 @@ export default function VerificationResultsScreen({
           <Text style={styles.claimText}>
             “{result.originalClaim}”
           </Text>
+          {!studyContext && !isWalkthrough && evaluation?.inputSource === 'ocr' && evaluation.ocrEngine ? (
+            <Text style={styles.claimLabel}>
+              {evaluation.ocrEngine === 'cloud_vision' ? 'Text extracted by Google Cloud Vision' : 'Text extracted by Tesseract'} · Evidence retrieved separately
+            </Text>
+          ) : null}
         </View>
 
         {/* MATCH */}
@@ -884,7 +890,7 @@ export default function VerificationResultsScreen({
 
             <Text style={styles.matchScoreNote}>Wording match, not a truth rating.</Text>
             {showMatchHelp && (
-              <Text style={styles.matchScoreNote}>This shows how closely the wording matches a claim we prepared. It does not tell you whether the claim is true.</Text>
+              <Text style={styles.matchScoreNote}>This compares your wording with claims in the local knowledge base. It does not tell you whether the claim is true.</Text>
             )}
 
             {result.matchedClaim && (
@@ -900,8 +906,8 @@ export default function VerificationResultsScreen({
           </LinearGradient>
         </View>
 
-        {/* DATASET NOTICE: required by Dr. Göktaş; a database match is not independent verification */}
-        {result.datasetNotice ? (
+        {/* Local matches already show the wording-not-truth warning above. Preserve notices for unmatched claims. */}
+        {result.matchStatus === 'no_match' && result.datasetNotice ? (
           <View
             style={styles.noticeBox}
             accessible
@@ -939,7 +945,7 @@ export default function VerificationResultsScreen({
               </Text>
             ) : null}
             <Text style={styles.factCheckNote}>
-              Found by Google Fact Check search, outside FactTrace’s curated dataset.
+              Retrieved through Google Fact Check Tools from an external publisher. Review the original article and check that it addresses your claim.
             </Text>
             <TouchableOpacity
               accessibilityRole="link"
@@ -967,15 +973,17 @@ export default function VerificationResultsScreen({
             </Text>
             <Text style={styles.sectionSubtitle}>
               {hasEvidence
-                ? 'Sources related to this matched claim'
-                : 'No evidence sources available'}
+                ? 'Sources from the local knowledge base'
+                : hasPublishedFactCheck
+                  ? 'External fact-check available above'
+                  : 'No evidence sources available'}
             </Text>
           </View>
 
           <View style={[styles.sourceCount, { flexShrink: 0 }]}>
             <Text style={styles.sourceCountText}>
-              {result.evidence.length}{' '}
-              {result.evidence.length === 1
+              {result.evidence.length + (hasPublishedFactCheck ? 1 : 0)}{' '}
+              {result.evidence.length + (hasPublishedFactCheck ? 1 : 0) === 1
                 ? 'source'
                 : 'sources'}
             </Text>
@@ -1072,7 +1080,7 @@ export default function VerificationResultsScreen({
               </TouchableOpacity>
             </View>
           ))
-        ) : (
+        ) : !hasPublishedFactCheck ? (
           <View style={styles.emptyCard}>
             <View style={styles.emptyIcon}>
               <Ionicons
@@ -1085,10 +1093,10 @@ export default function VerificationResultsScreen({
               No evidence found
             </Text>
             <Text style={styles.emptyText}>
-              No close match was found in the curated set. You can check another source or try a different claim.
+              No local evidence or external fact-check is available in this result. Check other sources before deciding.
             </Text>
           </View>
-        )}
+        ) : null}
 
         {/* DECISION */}
         {(hasEvaluation || isWalkthrough) && (

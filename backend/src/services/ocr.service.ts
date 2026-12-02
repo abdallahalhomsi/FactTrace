@@ -198,9 +198,19 @@ export async function cloudVisionOcr(imageBuffer: Buffer): Promise<OcrResult> {
  */
 export async function ocr(imageBuffer: Buffer, retry = false): Promise<OcrResult> {
   if (GOOGLE_CONFIG.ocrPrimary === "cloud_vision" && !retry) {
-    const primary = await cloudVisionOcr(imageBuffer);
+    console.log("[OCR] Attempting Google Cloud Vision...");
+
+const primary = await cloudVisionOcr(imageBuffer);
+
+console.log(
+  "[OCR] Google Cloud Vision:",
+  primary.success ? "SUCCESS" : "FAILED",
+  "| Status:", primary.error ?? "OK"
+);
     if (primary.success && primary.error === null) return primary;
-    const fallback = await tesseractOcr(imageBuffer);
+    console.log("[OCR] Attempting Tesseract fallback...");
+
+const fallback = await tesseractOcr(imageBuffer);
     if (fallback.success && (!primary.success || (fallback.error === null && primary.error !== null))) return fallback;
     return primary.success ? primary : fallback;
   }
