@@ -3,6 +3,7 @@
 //controllers only call these functions, so nothing above this file has to change if the storage changes again
 //after editing claims in the database, restart the server to load the new data
 
+import { SHOW_VERDICT_HINTS } from "../config/study"; //no verdicts in the app
 import { RowDataPacket } from "mysql2/promise"; //row type for query results
 import { pool } from "../db/mysql"; //shared mysql connection
 import { ClaimAnswer, ClaimDetail, Evidence, OverallStance, ProvenanceSignal, Source, StudyClaim, StudyClaimsResponse } from "../types/api"; //shapes used here
@@ -23,6 +24,12 @@ const DATASET_SIGNAL: ProvenanceSignal = {
   detail: "This result comes from a curated set of claims prepared by the research team for this study.",
   level: "neutral",
 };
+
+//signals shown to participants: with verdict hints off only the neutral dataset notice is kept,
+//because several stored labels state the answer ("Popular myth", "Recurring hoax", "True for height above sea level only")
+export function publicSignals(signals: ProvenanceSignal[]): ProvenanceSignal[] {
+  return SHOW_VERDICT_HINTS ? signals : signals.filter((s) => s.key === DATASET_SIGNAL.key);
+}
 
 let claims: StoredClaim[] = []; //filled by loadClaims when the server starts
 const byId = new Map<string, StoredClaim>(); //same claims by id, for quick lookups

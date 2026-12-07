@@ -4,7 +4,7 @@
 import { MatchRequest, MatchResult } from "../types/shared"; //types agreed with manaal
 import { ClaimDetail, SourceType, VerifyEvidence, VerifyMatchStatus, VerifyResponse } from "../types/api"; //response shapes
 import { matchClaim } from "./match.service"; //finds the matching claim
-import { getClaimDetail } from "./claim.service"; //loads its evidence and sources
+import { getClaimDetail, publicSignals } from "./claim.service"; //loads its evidence and sources, and filters the signals
 import { SHOW_VERDICT_HINTS } from "../config/study"; //no verdicts in the app, see config/study.ts
 
 //shown with every result, because the prof asked that a database match is never presented as independent verification
@@ -27,7 +27,7 @@ const SOURCE_TYPE_LABEL: Record<SourceType, string> = {
   social: "Social media",
 };
 
-//turns "2026-10-15" into "october 2026" (with a capital month name), like the figma shows, or undefined if there is no date
+//turns "2026-10-15" into "October 15, 2026", or undefined if there is no date
 function readableDate(isoDate: string | null): string | undefined {
   if (!isoDate) return undefined; //no date stored
   const date = new Date(`${isoDate}T00:00:00Z`); //read as utc so the month never shifts with time zones
@@ -51,9 +51,6 @@ function toEvidenceCards(claim: ClaimDetail): VerifyEvidence[] {
   for (const e of claim.evidence) {
     const s = sourcesById.get(e.sourceId); //the source this evidence comes from
     if (!s) continue; //evidence pointing to a missing source is skipped instead of breaking the screen
-    // Older databases contain unattributed verdict summaries; attribute them at display time.
-    const attributed = ["ev_02b", "ev_26a", "ev_27a", "ev_31b", "ev_34a", "ev_48b"].includes(e.id) && /^(?:Rated (?:Mostly True|false):|False:|The mass suicide myth is false;|Calls the warning)/i.test(e.summary)
-      ? `${s.outlet}: ${e.summary}` : e.summary;
     cards.push({
       id: e.id,
       sourceId: s.id,
@@ -63,8 +60,8 @@ function toEvidenceCards(claim: ClaimDetail): VerifyEvidence[] {
       author: s.author ?? undefined, //left out instead of null, matching the frontend's optional field
       publicationDate: readableDate(s.publishedAt),
       updatedDate: readableDate(s.updatedAt),
-      summary: attributed,
-      evidenceText: attributed, //the mock data has one text per evidence, the real database can store a longer one later
+      summary: e.summary,
+      evidenceText: e.summary, //the mock data has one text per evidence, the real database can store a longer one later
       originalUrl: s.url,
       provenance: `${s.outlet} → FactTrace curated dataset`,
       isPrimary: s.isPrimary,
@@ -121,6 +118,6 @@ export async function verifyClaim(req: MatchRequest): Promise<VerifyResponse> {
     evidence,
     ...(match.reason ? { weakReason: match.reason } : {}), //only on weak matches
     ...(SHOW_VERDICT_HINTS ? { overallStance: claim.overallStance } : {}),
-    provenanceSignals: claim.provenanceSignals,
+    provenanceSignals: publicSignals(claim.provenanceSignals), //only the dataset notice while verdict hints are off
   };
 }

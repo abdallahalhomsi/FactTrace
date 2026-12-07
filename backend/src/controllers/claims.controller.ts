@@ -3,7 +3,7 @@
 
 import { Request, Response } from "express"; //express types
 import { ClaimSource, MatchRequest } from "../types/shared"; //types agreed with manaal
-import { getClaimDetail } from "../services/claim.service"; //claim lookup
+import { getClaimDetail, publicSignals } from "../services/claim.service"; //claim lookup
 import { SHOW_VERDICT_HINTS } from "../config/study"; //no verdicts in the app
 import { matchClaim } from "../services/match.service"; //claim matching
 import { sendSuccess } from "../utils/apiResponse"; //standard success response
@@ -58,7 +58,11 @@ export function getClaim(req: Request<{ id: string }>, res: Response): void {
     sendSuccess(res, claim);
     return;
   }
-  //same rule as /api/verify: leave out the curated summary, the overall stance and each source's stance
+  //same rule as /api/verify: leave out the curated summary, the overall stance, each source's stance and the provenance signals
   const { summary: _summary, overallStance: _overallStance, ...rest } = claim;
-  sendSuccess(res, { ...rest, evidence: claim.evidence.map(({ stance: _stance, ...e }) => e) });
+  sendSuccess(res, {
+    ...rest,
+    evidence: claim.evidence.map(({ stance: _stance, ...e }) => e),
+    provenanceSignals: publicSignals(claim.provenanceSignals),
+  });
 }
