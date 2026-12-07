@@ -62,6 +62,7 @@ function toEvidenceCards(claim: ClaimDetail): VerifyEvidence[] {
       organization: SOURCE_TYPE_LABEL[s.type],
       author: s.author ?? undefined, //left out instead of null, matching the frontend's optional field
       publicationDate: readableDate(s.publishedAt),
+      updatedDate: readableDate(s.updatedAt),
       summary: attributed,
       evidenceText: attributed, //the mock data has one text per evidence, the real database can store a longer one later
       originalUrl: s.url,
@@ -70,6 +71,7 @@ function toEvidenceCards(claim: ClaimDetail): VerifyEvidence[] {
       ...(SHOW_VERDICT_HINTS ? { stance: e.stance } : {}), //hidden in the study: a supports/contradicts line per source works as a verdict
       sourceType: s.type,
       publishedAt: s.publishedAt,
+      updatedAt: s.updatedAt,
     });
   }
   return cards.sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary)); //primary sources first

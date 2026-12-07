@@ -77,6 +77,9 @@ function isVerificationResult(
       (source.publishedAt === undefined ||
         source.publishedAt === null ||
         typeof source.publishedAt === 'string') &&
+      (source.updatedAt === undefined ||
+        source.updatedAt === null ||
+        typeof source.updatedAt === 'string') &&
       typeof source.title === 'string' &&
       typeof source.sourceName === 'string' &&
       typeof source.summary === 'string' &&
@@ -88,6 +91,8 @@ function isVerificationResult(
         typeof source.author === 'string') &&
       (source.publicationDate === undefined ||
         typeof source.publicationDate === 'string') &&
+      (source.updatedDate === undefined ||
+        typeof source.updatedDate === 'string') &&
       (source.originalUrl === undefined ||
         typeof source.originalUrl === 'string') &&
       (source.provenance === undefined ||

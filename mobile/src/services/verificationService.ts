@@ -71,6 +71,8 @@ function isVerificationResult(
         typeof source.author === 'string') &&
       (!('publicationDate' in source) ||
         typeof source.publicationDate === 'string') &&
+      (!('updatedDate' in source) ||
+        typeof source.updatedDate === 'string') &&
       'summary' in source &&
       typeof source.summary === 'string' &&
       'evidenceText' in source &&
@@ -93,7 +95,10 @@ function isVerificationResult(
         source.sourceType === 'social') &&
       (!('publishedAt' in source) ||
         source.publishedAt === null ||
-        typeof source.publishedAt === 'string'),
+        typeof source.publishedAt === 'string') &&
+      (!('updatedAt' in source) ||
+        source.updatedAt === null ||
+        typeof source.updatedAt === 'string'),
   );
 }
 

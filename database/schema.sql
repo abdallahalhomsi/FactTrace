@@ -39,6 +39,7 @@ CREATE TABLE sources (
   outlet        VARCHAR(200)  NOT NULL,
   author        VARCHAR(200)  NULL,
   published_at  DATE          NULL,
+  updated_at    DATE          NULL, -- last update date shown on the page, null if the page shows none
   url           VARCHAR(2048) NOT NULL,
   source_type   ENUM('news','fact_check','official','academic','social') NOT NULL,
   accessed_at   DATE          NULL,

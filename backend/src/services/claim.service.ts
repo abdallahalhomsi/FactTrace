@@ -37,6 +37,7 @@ export async function loadClaims(): Promise<number> {
   );
   const [sourceRows] = await pool.query<RowDataPacket[]>(
     `SELECT cs.claim_id, s.source_id, s.title, s.outlet, s.author, DATE_FORMAT(s.published_at, '%Y-%m-%d') AS published_at,
+            DATE_FORMAT(s.updated_at, '%Y-%m-%d') AS updated_at,
             s.url, s.source_type, cs.is_primary
        FROM claim_sources cs JOIN sources s ON s.source_id = cs.source_id
       ORDER BY cs.claim_id, cs.is_primary DESC, cs.display_order`
@@ -72,6 +73,7 @@ export async function loadClaims(): Promise<number> {
       outlet: r.outlet,
       author: r.author,
       publishedAt: r.published_at,
+      updatedAt: r.updated_at ?? null, //null if the page shows no update date
       url: r.url,
       type: r.source_type,
       isPrimary: Boolean(r.is_primary), //mysql returns 1 or 0

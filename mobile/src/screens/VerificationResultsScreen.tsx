@@ -1051,7 +1051,9 @@ export default function VerificationResultsScreen({
                         'Source type not recorded'}
                       {source.publicationDate
                         ? ` • ${source.publicationDate}`
-                        : ' • Date not recorded'}
+                        : source.updatedDate
+                          ? ` • Updated ${source.updatedDate}`
+                          : ''}
                     </Text>
                   </View>
 

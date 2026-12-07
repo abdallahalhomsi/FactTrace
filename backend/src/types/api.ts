@@ -53,6 +53,7 @@ export interface Source {
   outlet: string; //who published it
   author: string | null; //null when there is no named author
   publishedAt: string | null; //date as yyyy-mm-dd, null if unknown
+  updatedAt: string | null; //last update date shown on the page as yyyy-mm-dd, null if none
   url: string; //link that opens the source
   type: SourceType; //kind of source
   isPrimary: boolean; //true if this is the original or main source for the claim
@@ -116,6 +117,7 @@ export interface VerifyEvidence {
   organization?: string; //kind of source as readable text, for example "official source"
   author?: string; //left out when there is no named author
   publicationDate?: string; //readable date like "october 2026", left out if unknown
+  updatedDate?: string; //readable last update date, left out if the page shows none
   summary: string; //short finding in plain words
   evidenceText: string; //full explanation for the evidence details screen
   originalUrl?: string; //link for "open original source"
@@ -125,6 +127,7 @@ export interface VerifyEvidence {
   stance?: EvidenceStance; //supports, contradicts or context; not sent while SHOW_VERDICT_HINTS is off
   sourceType: SourceType; //raw source kind
   publishedAt: string | null; //raw date yyyy-mm-dd
+  updatedAt: string | null; //raw update date yyyy-mm-dd
 }
 
 //what post /api/verify returns: the frontend's verificationresult shape plus a few extras

@@ -13,6 +13,8 @@ export type EvidenceSource = {
 
   publicationDate?: string;
 
+  updatedDate?: string;
+
   summary: string;
 
   evidenceText: string;
@@ -28,4 +30,6 @@ export type EvidenceSource = {
   sourceType?: 'news' | 'fact_check' | 'official' | 'academic' | 'social';
 
   publishedAt?: string | null;
+
+  updatedAt?: string | null;
 };

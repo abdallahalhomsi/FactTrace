@@ -491,54 +491,79 @@ export default function EvidenceDetailsScreen() {
                   </Text>
                 </View>
 
-                <View style={styles.metadataGrid}>
-                  <View style={styles.metadataItem}>
-                    <Ionicons
-                      name="calendar-outline"
-                      size={17}
-                      color={COLORS.textSecondary}
-                    />
+                {/* only details the source page shows; empty ones are hidden instead of saying "not recorded" */}
+                {source.publicationDate || source.updatedDate || source.author ? (
+                  <View style={styles.metadataGrid}>
+                    {source.publicationDate ? (
+                      <View style={styles.metadataItem}>
+                        <Ionicons
+                          name="calendar-outline"
+                          size={17}
+                          color={COLORS.textSecondary}
+                        />
 
-                    <View style={styles.metadataTextArea}>
-                      <Text style={styles.metadataLabel}>
-                        Published
-                      </Text>
+                        <View style={styles.metadataTextArea}>
+                          <Text style={styles.metadataLabel}>
+                            Published
+                          </Text>
 
-                      <Text
-                        style={styles.metadataValue}
-                        numberOfLines={2}
-                      >
-                        {source.publicationDate ||
-                          'Not available'}
-                      </Text>
-                    </View>
+                          <Text
+                            style={styles.metadataValue}
+                            numberOfLines={2}
+                          >
+                            {source.publicationDate}
+                          </Text>
+                        </View>
+                      </View>
+                    ) : null}
+
+                    {source.updatedDate ? (
+                      <View style={styles.metadataItem}>
+                        <Ionicons
+                          name="refresh-outline"
+                          size={17}
+                          color={COLORS.textSecondary}
+                        />
+
+                        <View style={styles.metadataTextArea}>
+                          <Text style={styles.metadataLabel}>
+                            Updated
+                          </Text>
+
+                          <Text
+                            style={styles.metadataValue}
+                            numberOfLines={2}
+                          >
+                            {source.updatedDate}
+                          </Text>
+                        </View>
+                      </View>
+                    ) : null}
+
+                    {source.author ? (
+                      <View style={styles.metadataItem}>
+                        <Ionicons
+                          name="person-outline"
+                          size={17}
+                          color={COLORS.textSecondary}
+                        />
+
+                        <View style={styles.metadataTextArea}>
+                          <Text style={styles.metadataLabel}>
+                            Author
+                          </Text>
+
+                          <Text
+                            style={styles.metadataValue}
+                            numberOfLines={2}
+                          >
+                            {source.author}
+                          </Text>
+                        </View>
+                      </View>
+                    ) : null}
                   </View>
-
-                  <View style={styles.metadataItem}>
-                    <Ionicons
-                      name={
-                        source.author
-                          ? 'person-outline'
-                          : 'business-outline'
-                      }
-                      size={17}
-                      color={COLORS.textSecondary}
-                    />
-
-                    <View style={styles.metadataTextArea}>
-                      <Text style={styles.metadataLabel}>
-                        Author
-                      </Text>
-
-                      <Text
-                        style={styles.metadataValue}
-                        numberOfLines={2}
-                      >
-                        {source.author || 'Not recorded'}
-                      </Text>
-                    </View>
-                  </View>
-                </View>
+                ) : null}
 
                 {/* Avoid repeating equivalent summary and evidence text. */}
                 {!isWalkthrough && source.originalUrl ? (
@@ -695,7 +720,7 @@ export default function EvidenceDetailsScreen() {
                       <Text style={styles.provenanceStepText}>
                         {isWalkthrough
                           ? 'This is a fictional example created for the FactTrace tutorial.'
-                          : `Published by ${source.sourceName}${source.publicationDate ? ` · ${source.publicationDate}` : ' · Date not recorded'}${source.originalUrl ? ` · ${source.originalUrl.replace(/^https?:\/\//i, '').split('/')[0]}` : ''}`}
+                          : `Published by ${source.sourceName}${source.publicationDate ? ` · ${source.publicationDate}` : source.updatedDate ? ` · Updated ${source.updatedDate}` : ''}${source.originalUrl ? ` · ${source.originalUrl.replace(/^https?:\/\//i, '').split('/')[0]}` : ''}`}
                       </Text>
                     </View>
                   </View>
@@ -1308,11 +1333,13 @@ const createStyles = (
     metadataGrid: {
       marginTop: 12,
       flexDirection: 'row',
+      flexWrap: 'wrap', //three details wrap to two rows instead of squeezing
       gap: 9,
     },
 
     metadataItem: {
       flex: 1,
+      minWidth: '45%',
       minHeight: 62,
       borderRadius: 13,
       backgroundColor: isDark
