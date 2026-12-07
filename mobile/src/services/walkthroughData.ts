@@ -29,7 +29,6 @@ export const PRACTICE_RESULT: VerificationResult = {
       provenance:
         'Created solely for this interactive walkthrough. No publication or original source URL is claimed.',
       isPrimary: true,
-      stance: 'context',
     },
   ],
 };

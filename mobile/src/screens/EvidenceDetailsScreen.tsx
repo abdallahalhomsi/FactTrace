@@ -675,15 +675,6 @@ export default function EvidenceDetailsScreen() {
                     {source.evidenceText}
                   </Text>
 
-                  {source.stance ? (
-                    <Text style={styles.evidenceStance}>
-                      {source.stance === 'supports'
-                        ? 'Supports the submitted claim'
-                        : source.stance === 'contradicts'
-                          ? 'Contradicts the submitted claim'
-                          : 'Provides context for the submitted claim'}
-                    </Text>
-                  ) : null}
                 </View>
 
                 <View style={styles.provenanceBlock}>
@@ -1403,12 +1394,6 @@ const createStyles = (
       lineHeight: 18,
     },
 
-    evidenceStance: {
-      marginTop: 14,
-      color: COLORS.textPrimary,
-      fontSize: 13,
-      fontWeight: '700',
-    },
 
     provenanceBlock: {
       marginTop: 15,
