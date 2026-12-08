@@ -198,7 +198,7 @@ export async function signIn(
     );
     if (profileIndex === -1) {
       throw new Error(
-        'We couldn’t find an account with that email. Create an account first.',
+        "We couldn't find an account with that email. Create an account first.",
       );
     }
 
@@ -213,7 +213,7 @@ export async function signIn(
         hexToBytes(profile.passwordSalt),
       );
       if (!hashesMatch(profile.passwordHash, passwordHash)) {
-        throw new Error('That password doesn’t match this account.');
+        throw new Error("That password doesn't match this account.");
       }
     } else {
       const credentials = await createPasswordCredentials(password);

@@ -1263,7 +1263,7 @@ export default function HomeScreen({ navigation, route }: Props) {
                     : walkthroughStep ===
                         'history'
                       ? 'Real completed checks can be reviewed here. The fictional walkthrough check will not appear in History.'
-                      : 'This guided study compares FactTrace with normal browser search. It handles participant practice, condition order, trial numbering, and switching between both verification methods.'
+                      : 'This guided study compares FactTrace with normal browser search. It handles participant practice, condition order, trial numbering, and switching between both tools.'
           }
           resume={
             canResumeWalkthrough

@@ -1390,7 +1390,7 @@ export default function BrowserComparisonScreen({
               {studyContext.isPractice
                 ? 'Practice trial. '
                 : ''}
-              Search for this claim in the phone’s browser, as you normally would. When you have decided, press a button on the device.
+              Search for this claim in the phone's browser, as you normally would. When you have decided, press a button on the device.
             </Text>
           </View>
         ) : (

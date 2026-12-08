@@ -780,7 +780,7 @@ export default function StudyFlowScreen({
         Alert.alert(
           'Missing answer',
 
-          'Select the participant’s education level.',
+          "Select the participant's education level.",
         );
 
         return null;
@@ -793,7 +793,7 @@ export default function StudyFlowScreen({
         Alert.alert(
           'Missing answer',
 
-          'Select the participant’s faculty.',
+          "Select the participant's faculty.",
         );
 
         return null;
@@ -806,7 +806,7 @@ export default function StudyFlowScreen({
         Alert.alert(
           'Missing answer',
 
-          'Select the participant’s year of study.',
+          "Select the participant's year of study.",
         );
 
         return null;
@@ -1335,7 +1335,7 @@ export default function StudyFlowScreen({
             Selected:
             {' '}
             {selected}
-            {' — '}
+            {': '}
             {
               FREQUENCY_LABELS[
                 selected
@@ -2500,7 +2500,7 @@ export default function StudyFlowScreen({
                           styles.note
                         }
                       >
-                        Search for this claim in the phone’s browser, as you
+                        Search for this claim in the phone's browser, as you
                         normally would, then press a button on the device.
                       </Text>
                     )

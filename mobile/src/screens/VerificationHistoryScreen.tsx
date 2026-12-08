@@ -466,7 +466,7 @@ export default function VerificationHistoryScreen({
             </View>
 
             <Text style={styles.stateTitle}>
-              History couldn’t be loaded
+              History couldn't be loaded
             </Text>
 
             <Text style={styles.stateDescription}>
