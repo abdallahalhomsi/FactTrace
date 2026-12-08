@@ -132,7 +132,7 @@ export async function verifyClaim(
         error: getApiError(
           response.error,
           response.message ??
-            'FactTrace could not verify this claim.',
+            'FactTrace could not check this claim.',
         ),
       };
     }
@@ -141,7 +141,7 @@ export async function verifyClaim(
       return {
         success: false,
         error:
-          'The verification service returned an invalid result.',
+          'FactTrace could not load the result. Try again.',
       };
     }
 

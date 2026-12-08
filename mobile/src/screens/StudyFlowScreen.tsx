@@ -2529,7 +2529,7 @@ export default function StudyFlowScreen({
                   >
                     {isLaunching
                       ? 'Starting…'
-                      : `Start Trial ${nextTrial.trialIndex}`}
+                      : `Start trial ${nextTrial.trialIndex}`}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -2779,7 +2779,7 @@ const createStyles = (
     scaleAnchor: {
       color:
         COLORS.textMuted,
-      fontSize: 11,
+      fontSize: 12,
     },
 
     selectedScaleText: {
@@ -3092,7 +3092,7 @@ const createStyles = (
     walkthroughEyebrow: {
       color:
         COLORS.blue,
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: '800',
       letterSpacing: 0.8,
       marginBottom: 7,

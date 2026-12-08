@@ -20,7 +20,7 @@ interface StoredClaim extends ClaimDetail {
 //added to every claim so users always know results come from a prepared dataset (the ta asked for this transparency)
 const DATASET_SIGNAL: ProvenanceSignal = {
   key: "dataset",
-  label: "Curated dataset",
+  label: "Our claim set",
   detail: "This result comes from a curated set of claims prepared by the research team for this study.",
   level: "neutral",
 };

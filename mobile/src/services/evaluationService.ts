@@ -152,7 +152,7 @@ async function submitRecord(
   const pending: EvaluationRecord = {
     ...record,
     serverStatus: 'pending',
-    serverMessage: 'Saved locally; waiting for server confirmation.',
+    serverMessage: 'Saved on this phone. Sending decision…',
   };
   await writeRecord(pending);
 
@@ -188,12 +188,12 @@ async function submitRecord(
     const message =
       error instanceof Error ? error.message : 'Network request failed';
 
+    console.warn('Decision submission failed', message);
     const failed: EvaluationRecord = {
       ...pending,
       serverStatus: 'failed',
       serverMessage:
-        `Saved locally, but submission is unconfirmed: ${message}. ` +
-        'You can retry safely.',
+        "Saved on this phone. Check the connection and tap Retry.",
     };
     await writeRecord(failed);
     return resultFor(failed);
@@ -206,12 +206,12 @@ async function submitRecord(
         : response.error?.message ??
           'The server did not confirm this decision.';
 
+    console.warn('Decision not confirmed', apiError);
     const failed: EvaluationRecord = {
       ...pending,
       serverStatus: 'failed',
       serverMessage:
-        `Saved locally, but submission is unconfirmed: ${apiError} ` +
-        'You can retry safely.',
+        "Saved on this phone. Tap Retry to send it again.",
     };
     await writeRecord(failed);
     return resultFor(failed);
@@ -220,7 +220,7 @@ async function submitRecord(
   const submitted: EvaluationRecord = {
     ...pending,
     serverStatus: 'submitted',
-    serverMessage: 'Saved locally and confirmed by the evaluation service.',
+    serverMessage: 'Decision saved.',
     serverDecisionId: response.data.decisionId,
     durationMs: response.data.durationMs,
   };
@@ -235,8 +235,7 @@ async function submitRecord(
     return {
       ...resultFor(submitted),
       message:
-        'Server confirmed the decision, but local status update failed. ' +
-        'Do not create another record.',
+        "Saved. Don't record it again.",
     };
   }
 
@@ -366,10 +365,10 @@ export function saveEvaluationDecision(
       ...(participantId ? { participantId } : {}),
       serverStatus: participantId ? 'pending' : 'not_submitted',
       serverMessage: participantId
-        ? 'Saved locally; server submission is pending.'
+        ? 'Saved on this phone. Sending decision…'
         : localDetails?.standalone
-          ? 'Your decision was saved on this device.'
-          : 'Saved locally only. No valid study participant code was supplied.',
+          ? 'Decision saved.'
+          : 'Saved on this phone only.',
     };
 
     // Persist FIRST, before network traffic.

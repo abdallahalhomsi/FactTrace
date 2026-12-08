@@ -54,12 +54,12 @@ const VERDICTS: {
     label: 'Trust',
   },
   {
-    value: 'dont_trust',
-    label: "Don't Trust",
-  },
-  {
     value: 'unsure',
     label: 'Unsure',
+  },
+  {
+    value: 'dont_trust',
+    label: "Don't trust",
   },
 ];
 
@@ -656,7 +656,7 @@ export default function BrowserComparisonScreen({
     );
   };
 
-  //study trials start by themselves: the trial clock already started at "Start Trial", so a second
+  //study trials start by themselves: the trial clock already started at "Start trial", so a second
   //"Start Task" button only added a step and a question about when the task begins (system test #11)
   useEffect(() => {
     if (
@@ -1272,7 +1272,7 @@ export default function BrowserComparisonScreen({
         <View
           style={styles.header}
         >
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Go back"
             accessibilityRole="button"
             style={
               styles.backButton
@@ -1371,7 +1371,7 @@ export default function BrowserComparisonScreen({
                   styles.secondaryButtonText
                 }
               >
-                Skip Walkthrough
+                Skip walkthrough
               </Text>
             </TouchableOpacity>
           </View>
@@ -1829,7 +1829,7 @@ export default function BrowserComparisonScreen({
             >
               {isSubmitting
                 ? 'Retrying saved decision…'
-                : 'Retry Saved Submission'}
+                : 'Retry'}
             </Text>
           </TouchableOpacity>
         ) : null}

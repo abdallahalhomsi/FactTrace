@@ -109,7 +109,7 @@ export default function LoginScreen({ navigation }: Props) {
             <Text style={styles.backText}>‹</Text>
           </TouchableOpacity>
 
-          <Text style={styles.title}>Log In</Text>
+          <Text style={styles.title}>Log in</Text>
 
           <Text style={styles.subtitle}>
             Welcome back to FactTrace.
@@ -172,7 +172,7 @@ export default function LoginScreen({ navigation }: Props) {
               {isSubmitting ? (
                 <ActivityIndicator color={COLORS.white} />
               ) : (
-                <Text style={styles.primaryText}>Log In</Text>
+                <Text style={styles.primaryText}>Log in</Text>
               )}
             </TouchableOpacity>
 
@@ -185,7 +185,7 @@ export default function LoginScreen({ navigation }: Props) {
               onPress={() => navigation.navigate('SignUp')}
             >
               <Text style={styles.buttonText}>
-                Create Account
+                Create account
               </Text>
             </TouchableOpacity>
 

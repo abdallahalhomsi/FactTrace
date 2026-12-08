@@ -624,7 +624,7 @@ export default function HomeScreen({ navigation, route }: Props) {
             </Text>
           </View>
 
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Open profile" accessibilityRole="button"
             activeOpacity={0.8}
             style={
               styles.profileButton
@@ -882,7 +882,7 @@ export default function HomeScreen({ navigation, route }: Props) {
                     styles.scanButtonTitle
                   }
                 >
-                  Scan a Claim
+                  Scan a claim
                 </Text>
 
                 <Text
@@ -1173,7 +1173,7 @@ export default function HomeScreen({ navigation, route }: Props) {
                 }
               >
                 Log in to keep your
-                verification history on
+                check history on
                 this device.
               </Text>
             </View>
@@ -1194,7 +1194,7 @@ export default function HomeScreen({ navigation, route }: Props) {
                   styles.loginButtonText
                 }
               >
-                Log In
+                Log in
               </Text>
             </TouchableOpacity>
           </View>
@@ -1238,13 +1238,13 @@ export default function HomeScreen({ navigation, route }: Props) {
                 ? 'Walkthrough Complete!'
                 : walkthroughStep ===
                     'scan'
-                  ? 'Scan a Claim'
+                  ? 'Scan a claim'
                   : walkthroughStep ===
                       'manual'
                     ? 'Enter Claim Manually'
                     : walkthroughStep ===
                         'history'
-                      ? 'Verification History'
+                      ? 'History'
                       : 'FactTrace vs Browser Study'
           }
           message={
@@ -1811,7 +1811,7 @@ const createStyles = (
       marginTop: 5,
       color:
         COLORS.textPrimary,
-      fontSize: 11.5,
+      fontSize: 12,
       fontWeight: '700',
     },
 

@@ -14,7 +14,7 @@ export function getApiBaseUrl(): string {
 
   if (!baseUrl) {
     throw new Error(
-      'Set EXPO_PUBLIC_API_BASE_URL to the backend URL reachable from this device.',
+      'FactTrace server is not configured. Ask the researcher to check the connection.',
     );
   }
 
@@ -24,7 +24,7 @@ export function getApiBaseUrl(): string {
     parsedUrl = new URL(baseUrl);
   } catch {
     throw new Error(
-      'EXPO_PUBLIC_API_BASE_URL must be a valid http:// or https:// URL.',
+      'FactTrace server address is invalid. Ask the researcher to check the connection.',
     );
   }
 
@@ -33,7 +33,7 @@ export function getApiBaseUrl(): string {
     parsedUrl.protocol !== 'https:'
   ) {
     throw new Error(
-      'EXPO_PUBLIC_API_BASE_URL must use http:// or https://.',
+      'FactTrace server address is invalid. Ask the researcher to check the connection.',
     );
   }
 
@@ -65,7 +65,8 @@ function getErrorMessage(
     }
   }
 
-  return `Request failed with status ${status}.`;
+  console.warn('API request failed', status);
+  return status >= 500 ? 'FactTrace is temporarily unavailable. Try again.' : 'FactTrace could not complete the request. Check your input and try again.';
 }
 
 export async function apiRequest<T>(
@@ -105,8 +106,8 @@ export async function apiRequest<T>(
     } catch {
       throw new Error(
         response.ok
-          ? 'The server returned an invalid response.'
-          : `Request failed with status ${response.status}.`,
+          ? 'FactTrace could not read the response. Try again.'
+          : getErrorMessage(null, response.status),
       );
     }
 
@@ -130,6 +131,10 @@ export async function apiRequest<T>(
       );
     }
 
+    if (error instanceof TypeError || (error instanceof Error && /network request failed|failed to fetch|networkerror/i.test(error.message))) {
+      console.warn('API connection failed', error);
+      throw new Error("Can't reach the FactTrace server. Check the Wi-Fi and try again.");
+    }
     throw error;
   } finally {
     clearTimeout(timeout);

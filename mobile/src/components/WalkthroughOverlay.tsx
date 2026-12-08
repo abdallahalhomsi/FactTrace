@@ -308,7 +308,7 @@ export default function WalkthroughOverlay({
         </ScrollView>
 
         {mode === 'welcome' ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Continue"
             accessibilityRole="button"
             style={styles.primaryButton}
             onPress={onContinue ?? onStart}
@@ -318,17 +318,17 @@ export default function WalkthroughOverlay({
             </Text>
           </TouchableOpacity>
         ) : mode === 'complete' && onFinish ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Start checking"
             accessibilityRole="button"
             style={styles.primaryButton}
             onPress={onFinish}
           >
             <Text style={styles.primaryButtonText}>
-              Start Verifying
+              Start checking
             </Text>
           </TouchableOpacity>
         ) : isSpotlight && onContinue ? (
-          <TouchableOpacity
+          <TouchableOpacity accessibilityLabel="Continue"
             accessibilityRole="button"
             style={styles.primaryButton}
             onPress={onContinue}
@@ -339,13 +339,13 @@ export default function WalkthroughOverlay({
           </TouchableOpacity>
         ) : null}
 
-        <TouchableOpacity
+        <TouchableOpacity accessibilityLabel="Skip walkthrough"
           accessibilityRole="button"
           style={styles.skipButton}
           onPress={onSkip}
         >
           <Text style={styles.skipButtonText}>
-            Skip Walkthrough
+            Skip walkthrough
           </Text>
         </TouchableOpacity>
       </View>
@@ -415,7 +415,7 @@ const createStyles = (
 
     eyebrow: {
       color: '#AA7000',
-      fontSize: 10,
+      fontSize: 12,
       fontWeight: '800',
       letterSpacing: 0.8,
       marginBottom: 7,

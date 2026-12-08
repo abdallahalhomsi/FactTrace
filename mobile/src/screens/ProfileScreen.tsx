@@ -87,7 +87,7 @@ export default function ProfileScreen({ navigation }: Props) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <TouchableOpacity
+        <TouchableOpacity accessibilityLabel="Go back"
           accessibilityRole="button"
           style={styles.backButton}
           onPress={() =>
@@ -132,7 +132,7 @@ export default function ProfileScreen({ navigation }: Props) {
           <Text style={styles.helper}>
             {user?.email ||
               (user
-                ? 'Your profile and verification history are saved on this device.'
+                ? 'Your profile and check history are saved on this device.'
                 : 'Scanning works without an account.')}
           </Text>
         </View>
@@ -241,7 +241,7 @@ export default function ProfileScreen({ navigation }: Props) {
               }
             >
               <Text style={styles.primaryText}>
-                Create Account
+                Create account
               </Text>
             </TouchableOpacity>
 
@@ -256,7 +256,7 @@ export default function ProfileScreen({ navigation }: Props) {
               }
             >
               <Text style={styles.buttonText}>
-                Log In
+                Log in
               </Text>
             </TouchableOpacity>
 

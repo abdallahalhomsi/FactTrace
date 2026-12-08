@@ -257,7 +257,7 @@ export default function CameraScreen() {
 
       if (!match) {
         setQrMessage(
-          'This QR code does not contain a FactTrace claim. Scan the code printed on a claim card, or switch to Photo.',
+          "We couldn't read this QR code. Try scanning it again, or type the claim instead.",
         );
         //try again after a short pause, so the same wrong code is not reported many times a second
         setTimeout(() => {
@@ -315,9 +315,7 @@ export default function CameraScreen() {
       } catch (error) {
         Alert.alert(
           'Could not check the QR code',
-          error instanceof Error
-            ? error.message
-            : 'Please try again.',
+          "We couldn't read this QR code. Try scanning it again, or type the claim instead.",
         );
       } finally {
         setIsCheckingQr(false);
@@ -579,8 +577,7 @@ export default function CameraScreen() {
               styles.permissionText
             }
           >
-            FactTrace uses your camera to capture printed or on-screen claims
-            for OCR and verification.
+            FactTrace uses your camera to read the text of a claim you want to check.
           </Text>
 
           {permission.canAskAgain ? (
@@ -598,7 +595,7 @@ export default function CameraScreen() {
                   styles.permissionButtonText
                 }
               >
-                Allow Camera Access
+                Allow camera access
               </Text>
             </TouchableOpacity>
           ) : (
@@ -626,7 +623,7 @@ export default function CameraScreen() {
                 styles.backToHomeText
               }
             >
-              Go Back
+              Go back
             </Text>
           </TouchableOpacity>
         </View>
@@ -706,7 +703,7 @@ export default function CameraScreen() {
                 styles.topTitle
               }
             >
-              Scan a Claim
+              Scan a claim
             </Text>
 
             {studyContext ? (
@@ -865,6 +862,13 @@ export default function CameraScreen() {
               : 'Capture one factual claim at a time.'}
           </Text>
 
+          {cameraMode === 'qr' && !studyContext ? (
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Type the claim instead"
+              style={{ padding: 12, alignSelf: 'center' }}
+              onPress={() => navigation.replace('ClaimReview', { claimText: '' })}>
+              <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '600', textDecorationLine: 'underline' }}>Type the claim instead</Text>
+            </TouchableOpacity>
+          ) : null}
           {cameraMode === 'photo' ? (
           <TouchableOpacity
             accessibilityRole="button"

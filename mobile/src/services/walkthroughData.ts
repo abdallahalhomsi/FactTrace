@@ -12,16 +12,16 @@ export const PRACTICE_RESULT: VerificationResult = {
   matchStatus: 'strong_match',
   matchScore: 92,
   explanation:
-    'Practice example: a strong match means the wording is similar, not that the claim has been proven true.',
+    'Practice example: a close wording match means the wording is similar, not that the claim has been proven true.',
   datasetNotice:
-    'PRACTICE ONLY. The match score and source below are fictional teaching examples, not verified evidence.',
+    'PRACTICE ONLY. The match and source below are fictional teaching examples, not verified evidence.',
   overallStance: 'unclear',
   evidence: [
     {
       id: 'practice-source-1',
       sourceName: 'Practice source (fictional)',
       title: 'Example evidence record: storing honey',
-      organization: 'FactTrace tutorial — demonstration only',
+      organization: 'FactTrace tutorial, demonstration only',
       summary:
         'This is a placeholder evidence summary to show where a real source summary would appear. It has not been fact-checked.',
       evidenceText:

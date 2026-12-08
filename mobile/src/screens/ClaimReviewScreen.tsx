@@ -1282,7 +1282,7 @@ export default function ClaimReviewScreen({
               styles.header
             }
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Go back" accessibilityRole="button"
               activeOpacity={
                 0.8
               }
@@ -1488,7 +1488,7 @@ export default function ClaimReviewScreen({
                 </View>
               </View>
 
-              <TouchableOpacity
+              <TouchableOpacity accessibilityLabel="Retake photo" accessibilityRole="button"
                 activeOpacity={
                   0.8
                 }
@@ -1582,45 +1582,14 @@ export default function ClaimReviewScreen({
                 {isExtracting
                   ? 'FactTrace is reading the claim from your captured image.'
                   : isFromCamera
-                    ? (!studyContext && !isWalkthrough && hasOcrText && ocrMetadata?.engine === 'cloud_vision'
-                        ? 'Text extracted using Google Cloud Vision. Check and edit any mistakes.'
-                        : !studyContext && !isWalkthrough && hasOcrText && ocrMetadata?.engine === 'tesseract'
-                          ? 'Text extracted using Tesseract. Check and edit any mistakes.'
-                          : 'Check the captured text and edit any mistakes.')
+                    ? 'Check the text and edit any mistakes.'
                     : 'Type or paste the exact claim you want to check.'}
               </Text>
             </View>
 
-            <View
-              style={
-                styles.statusBadge
-              }
-            >
-              <View
-                style={[
-                  styles.statusDot,
-
-                  (
-                    ocrError ||
-                    hasOcrWarning
-                  ) &&
-                    styles.statusDotWarning,
-
-                  isExtracting &&
-                    styles.statusDotLoading,
-                ]}
-              />
-
-              <Text
-                style={
-                  styles.statusBadgeText
-                }
-              >
-                {isFromCamera
-                  ? 'SCAN'
-                  : 'TYPED'}
-              </Text>
-            </View>
+            <Text style={styles.statusBadgeText}>
+              {isFromCamera ? 'From camera' : 'Typed'}
+            </Text>
           </View>
 
           {isFromCamera &&
@@ -1631,7 +1600,7 @@ export default function ClaimReviewScreen({
                 styles.ocrMetadataCard
               }
             >
-              <TouchableOpacity
+              <TouchableOpacity accessibilityLabel="Try reading again" accessibilityRole="button"
                 activeOpacity={
                   0.8
                 }
@@ -1767,7 +1736,7 @@ export default function ClaimReviewScreen({
                     styles.ocrErrorActions
                   }
                 >
-                  {retryCount < 1 ? (<TouchableOpacity
+                  {retryCount < 1 ? (<TouchableOpacity accessibilityLabel="Try reading again" accessibilityRole="button"
                     activeOpacity={
                       0.8
                     }
@@ -1799,7 +1768,7 @@ export default function ClaimReviewScreen({
                     </Text>
                   </TouchableOpacity>) : null}
 
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityLabel="Retake photo" accessibilityRole="button"
                     activeOpacity={
                       0.8
                     }
@@ -1827,7 +1796,7 @@ export default function ClaimReviewScreen({
                         styles.errorActionText
                       }
                     >
-                      Retake Photo
+                      Retake photo
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -1874,7 +1843,7 @@ export default function ClaimReviewScreen({
               {claimText.length >
                 0 &&
               !isExtracting ? (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityLabel="Clear claim" accessibilityRole="button"
                   activeOpacity={
                     0.75
                   }
@@ -1984,7 +1953,7 @@ export default function ClaimReviewScreen({
               ) : (
                 <>
                   {isWalkthrough && (
-                    <TouchableOpacity accessibilityRole="button" style={{ padding: 12, marginBottom: 8, borderWidth: 1, borderColor: COLORS.border, borderRadius: 10 }} onPress={() => handlePracticeClaimChange(PRACTICE_CLAIM)}>
+                    <TouchableOpacity accessibilityLabel="Use example claim" accessibilityRole="button" style={{ padding: 12, marginBottom: 8, borderWidth: 1, borderColor: COLORS.border, borderRadius: 10 }} onPress={() => handlePracticeClaimChange(PRACTICE_CLAIM)}>
                       <Text style={{ color: COLORS.blue, fontSize: 15, fontWeight: "700" }}>Use example claim</Text>
                     </TouchableOpacity>
                   )}
@@ -2095,7 +2064,7 @@ export default function ClaimReviewScreen({
               )
             }
           >
-            <TouchableOpacity
+            <TouchableOpacity accessibilityLabel="Check evidence" accessibilityRole="button"
               activeOpacity={
                 0.88
               }
@@ -2182,7 +2151,7 @@ export default function ClaimReviewScreen({
                       ? 'Checking Evidence...'
                       : isExtracting
                         ? 'Extracting Text...'
-                        : 'Check Evidence'}
+                        : 'Check evidence'}
                   </Text>
 
                   <Text
@@ -2193,7 +2162,7 @@ export default function ClaimReviewScreen({
                     {isChecking
                       ? 'Looking for relevant sources'
                       : isExtracting
-                        ? 'Finish OCR before checking evidence'
+                        ? 'Wait until the text is read'
                         : 'Find relevant evidence for this claim'}
                   </Text>
                 </View>
@@ -2253,7 +2222,7 @@ export default function ClaimReviewScreen({
                   {verificationError}
                 </Text>
 
-                <TouchableOpacity
+                <TouchableOpacity accessibilityLabel="Try again"
                   accessibilityRole="button"
 
                   disabled={
@@ -2269,7 +2238,7 @@ export default function ClaimReviewScreen({
                       styles.verificationRetryText
                     }
                   >
-                    Try Again
+                    Try again
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -2313,7 +2282,7 @@ export default function ClaimReviewScreen({
           message={
             walkthroughStep ===
             'practice_check'
-              ? 'Your claim is ready. Tap Continue to open the practice results, or tap the highlighted Check Evidence button.'
+              ? 'Your claim is ready. Tap Continue to open the practice results, or tap the highlighted Check evidence button.'
               : `${practicePromptFeedback ?? 'Type this practice claim:'}\n"${PRACTICE_CLAIM}"`
           }
 
@@ -2706,53 +2675,7 @@ const createStyles = (
       lineHeight: 19,
     },
 
-    statusBadge: {
-      flexDirection:
-        'row',
-      alignItems:
-        'center',
-      marginLeft:
-        8,
-      paddingHorizontal:
-        8,
-      paddingVertical:
-        6,
-      borderRadius:
-        9,
-      backgroundColor:
-        COLORS.surface,
-    },
-
-    statusDot: {
-      width: 7,
-      height: 7,
-      borderRadius:
-        4,
-      backgroundColor:
-        '#35B873',
-      marginRight:
-        5,
-    },
-
-    statusDotWarning: {
-      backgroundColor:
-        '#E49A32',
-    },
-
-    statusDotLoading: {
-      backgroundColor:
-        '#5D8DEB',
-    },
-
-    statusBadgeText: {
-      color:
-        COLORS.textSecondary,
-      fontSize: 14.5,
-      fontWeight:
-        '800',
-      letterSpacing:
-        0.5,
-    },
+    statusBadgeText: { color: COLORS.textSecondary, fontSize: 12, marginLeft: 8 },
 
     ocrMetadataCard: {
       marginTop:

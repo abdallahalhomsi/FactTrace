@@ -1,3 +1,4 @@
+import { useColorScheme } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {
   createContext,
@@ -30,7 +31,9 @@ type AppThemeValue = {
 const AppThemeContext = createContext<AppThemeValue | null>(null);
 
 export function AppThemeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setMode] = useState<ThemeMode>('light');
+  const systemMode = useColorScheme();
+  const [preferredMode, setPreferredMode] = useState<ThemeMode | null>(null);
+  const mode: ThemeMode = preferredMode ?? (systemMode === 'dark' ? 'dark' : 'light');
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -40,7 +43,7 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
       .then(value => {
         if (!active) return;
         if (value === 'dark' || value === 'light') {
-          setMode(value);
+          setPreferredMode(value);
         }
       })
       .finally(() => {
@@ -53,17 +56,13 @@ export function AppThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setTheme = useCallback((nextMode: ThemeMode) => {
-    setMode(nextMode);
+    setPreferredMode(nextMode);
     void AsyncStorage.setItem(STORAGE_KEY, nextMode);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setMode(current => {
-      const nextMode: ThemeMode = current === 'dark' ? 'light' : 'dark';
-      void AsyncStorage.setItem(STORAGE_KEY, nextMode);
-      return nextMode;
-    });
-  }, []);
+    setTheme(mode === 'dark' ? 'light' : 'dark');
+  }, [mode, setTheme]);
 
   const value = useMemo<AppThemeValue>(
     () => ({

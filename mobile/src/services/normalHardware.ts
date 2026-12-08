@@ -24,9 +24,9 @@ async function request<T>(endpoint: string, options: RequestInit = {}): Promise<
       ...options, signal: controller.signal, headers: { 'Content-Type': 'application/json' },
     });
     const body = await response.json() as Response<T>;
-    if (!response.ok || !body.success || !body.data) throw new Error(`Hardware request failed (${response.status})`);
+    if (!response.ok || !body.success || !body.data) { console.warn('Hardware request failed', response.status); throw new Error('Could not reach the device. Check the Wi-Fi and try again.'); }
     return body.data;
-  } finally { clearTimeout(timeout); }
+  } catch (error) { console.warn("Hardware connection failed", error); throw new Error("Could not reach the device. Check the Wi-Fi and try again."); } finally { clearTimeout(timeout); }
 }
 function post<T = NormalStatus>(action: string, sessionId: string, extra: object = {}) {
   return request<T>(`/api/device/normal/${action}`, {

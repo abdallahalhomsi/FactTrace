@@ -187,7 +187,7 @@ export default function SignUpScreen({
             </Text>
 
             <Text style={styles.subtitle}>
-              Save your verification history and return to previous checks.
+              Save your check history and return to previous checks.
             </Text>
           </View>
 
@@ -345,7 +345,7 @@ export default function SignUpScreen({
                 <Text
                   style={styles.primaryButtonText}
                 >
-                  Create Account
+                  Create account
                 </Text>
               )}
             </TouchableOpacity>
@@ -388,7 +388,7 @@ export default function SignUpScreen({
           </TouchableOpacity>
 
           <Text style={styles.note}>
-            Creating an account is optional. Guest users can still scan and verify claims.
+            Creating an account is optional. Guest users can still scan and check claims.
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

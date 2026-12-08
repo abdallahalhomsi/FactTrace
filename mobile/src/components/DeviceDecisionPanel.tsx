@@ -151,6 +151,7 @@ export default function DeviceDecisionPanel({
 
         if (status.trialIndex !== trialIndex) {
           //a backend restart or another app started a different trial
+          console.warn('Device trial mismatch', { expected: trialIndex, actual: status.trialIndex });
           report('other_trial');
           delay = RETRY_MS;
         } else if (
@@ -341,7 +342,7 @@ export default function DeviceDecisionPanel({
   const problemText: Record<Exclude<Problem, 'none'>, string> = {
     offline: 'The device is not connected. Check that it is powered and on the same Wi-Fi. Waiting for it to reconnect.',
     server: 'Cannot reach the server. Waiting to reconnect.',
-    other_trial: 'The server is not on this trial (for example after a server restart). Restart it on the device.',
+    other_trial: 'This trial was interrupted. Tap Restart this trial.',
   };
 
   const showFallback =
@@ -357,7 +358,7 @@ export default function DeviceDecisionPanel({
       </View>
 
       <Text style={styles.text}>
-        Trust, Unsure or Don't trust. Your choice is recorded as soon as you press.
+        Trust, Unsure, or Don't trust. Your choice is recorded as soon as you press.
       </Text>
 
       {problem !== 'none' ? (
@@ -377,7 +378,7 @@ export default function DeviceDecisionPanel({
           onPress={() => void restartTrial()}
         >
           <Text style={styles.fallbackText}>
-            {isRestarting ? 'Restarting…' : 'Restart this trial on the device'}
+            {isRestarting ? 'Restarting…' : 'Restart this trial'}
           </Text>
         </TouchableOpacity>
       ) : null}

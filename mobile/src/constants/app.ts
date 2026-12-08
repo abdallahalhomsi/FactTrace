@@ -65,7 +65,7 @@ export const DARK_COLORS: ThemeColors = {
 
   textPrimary: '#F8FAFC',
   textSecondary: '#CBD5E1',
-  textMuted: '#94A3B8',
+  textMuted: '#A9B5C8',
 
   white: '#FFFFFF',
 

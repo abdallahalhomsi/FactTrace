@@ -290,7 +290,7 @@ export default function EvidenceDetailsScreen() {
             onPress={() => void returnFromTour()}
           >
             <Text style={styles.errorButtonText}>
-              Go Back
+              Go back
             </Text>
           </TouchableOpacity>
         </View>
@@ -302,14 +302,10 @@ export default function EvidenceDetailsScreen() {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
 
-      <ScrollView
-        ref={scrollRef}
-        style={styles.scrollView}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
         <View style={styles.header}>
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
             activeOpacity={0.8}
             style={styles.backButton}
             onPress={() => void returnFromTour()}
@@ -338,6 +334,12 @@ export default function EvidenceDetailsScreen() {
           <View style={styles.headerSpacer} />
         </View>
 
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         {isWalkthrough ? (
           <View style={styles.practiceGuide}>
             <View style={styles.practiceGuideHeader}>
@@ -352,7 +354,7 @@ export default function EvidenceDetailsScreen() {
                 onPress={() => void skipTour()}
               >
                 <Text style={styles.practiceSkip}>
-                  Skip Walkthrough
+                  Skip walkthrough
                 </Text>
               </TouchableOpacity>
             </View>
@@ -360,7 +362,7 @@ export default function EvidenceDetailsScreen() {
             <Text style={styles.practiceGuideText}>
               {tourStep === 'evidence_details'
                 ? 'Read the source information, evidence text, and provenance below. This is a fictional teaching example, not a real publication. When you finish, tap Continue after the source.'
-                : 'You have finished inspecting the practice source. Tap Back to Evidence Results at the bottom of the page to make your decision.'}
+                : 'You have finished inspecting the practice source. Tap Back to evidence results at the bottom of the page to make your decision.'}
             </Text>
           </View>
         ) : null}
@@ -412,7 +414,7 @@ export default function EvidenceDetailsScreen() {
                 </Text>
 
                 <Text style={styles.matchedClaimHelper}>
-                  Closest claim found in the evidence record
+                  Closest claim in our claim set
                 </Text>
               </View>
             </View>
@@ -431,7 +433,7 @@ export default function EvidenceDetailsScreen() {
                   <Text style={styles.sectionTitle}>
                     {source.isPrimary
                       ? 'Primary source'
-                      : 'Supporting source'}
+                      : 'Additional source'}
                   </Text>
 
                   <Text style={styles.sectionSubtitle}>
@@ -603,7 +605,7 @@ export default function EvidenceDetailsScreen() {
                           : styles.secondarySourceText
                       }
                     >
-                      Open Original Article
+                      Open original article
                     </Text>
 
                     <Ionicons
@@ -725,7 +727,7 @@ export default function EvidenceDetailsScreen() {
 
                         <View style={styles.provenanceStep}>
                           <Text style={styles.provenanceStepTitle}>
-                            Evidence record
+                            About this source
                           </Text>
 
                           <Text style={styles.provenanceStepText}>
@@ -750,7 +752,7 @@ export default function EvidenceDetailsScreen() {
                   onPress={() => void continueTour()}
                 >
                   <Text style={styles.practiceContinueText}>
-                    I've reviewed this source — Continue
+                    I've reviewed this source, continue
                   </Text>
 
                   <Ionicons
@@ -803,7 +805,7 @@ export default function EvidenceDetailsScreen() {
             />
 
             <Text style={styles.backToResultsText}>
-              Back to Evidence Results
+              Back to evidence results
             </Text>
           </TouchableOpacity>
         </View>
@@ -815,7 +817,7 @@ export default function EvidenceDetailsScreen() {
             onPress={() => void skipTour()}
           >
             <Text style={styles.practiceSkip}>
-              Skip Walkthrough
+              Skip walkthrough
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -839,7 +841,7 @@ export default function EvidenceDetailsScreen() {
           message={
             tourStep === 'evidence_details'
               ? 'Review the evidence shown here. Tap Continue when you are ready to return to the results.'
-              : 'Tap Back to Evidence Results to continue the walkthrough and make your decision.'
+              : 'Tap Back to evidence results to continue the walkthrough and make your decision.'
           }
           onContinue={() => {
             if (tourStep === 'evidence_details') {
@@ -955,6 +957,8 @@ const createStyles = (
 
     header: {
       marginTop: 12,
+      marginHorizontal: 22,
+      marginBottom: 8,
       flexDirection: 'row',
       alignItems: 'center',
     },
@@ -1129,7 +1133,7 @@ const createStyles = (
     claimHelper: {
       marginTop: 2,
       color: COLORS.textMuted,
-      fontSize: 10,
+      fontSize: 12,
     },
 
     claimText: {
@@ -1184,7 +1188,7 @@ const createStyles = (
     matchedClaimHelper: {
       marginTop: 2,
       color: COLORS.textMuted,
-      fontSize: 10,
+      fontSize: 12,
     },
 
     matchedClaimText: {
@@ -1290,7 +1294,7 @@ const createStyles = (
     sourceOrganization: {
       marginTop: 3,
       color: COLORS.textSecondary,
-      fontSize: 11,
+      fontSize: 12,
     },
 
     verifiedSourceIcon: {
@@ -1458,7 +1462,7 @@ const createStyles = (
 
     provenanceStepTitle: {
       color: COLORS.textPrimary,
-      fontSize: 11.5,
+      fontSize: 12,
       fontWeight: '700',
     },
 

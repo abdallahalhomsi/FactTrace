@@ -99,9 +99,9 @@ function getMatchTheme(status: MatchStatus): MatchTheme {
       return {
         label: 'No local match',
         icon: 'ellipse-outline',
-        title: 'No matching claim in our knowledge base',
+        title: 'No matching claim in our claim set',
         description:
-          'No close wording match was found in the local knowledge base. This does not mean the claim is false.',
+          'No close wording match was found in our claim set. This does not mean the claim is false.',
         ...neutral,
       };
   }
@@ -142,8 +142,6 @@ export default function VerificationResultsScreen({
     useState(false);
   const [evaluationStatus, setEvaluationStatus] =
     useState<string | null>(null);
-  const [localTrialNumber, setLocalTrialNumber] =
-    useState<number | null>(null);
   const [sharingIntention, setSharingIntention] =
     useState<SharingIntention | null>(null);
   const [retryRecordId, setRetryRecordId] =
@@ -233,7 +231,7 @@ export default function VerificationResultsScreen({
       historyEntryId,
       result,
     ).catch(error => {
-      console.warn('Could not save verification history.', error);
+      console.warn('Could not save check history.', error);
     });
   }, [authenticatedUser, historyEntryId, result, studyContext]);
 
@@ -498,18 +496,6 @@ export default function VerificationResultsScreen({
     }
   };
 
-  const handleViewFullEvidence = () => {
-    if (isWalkthrough) return;
-
-    // Merely seeing the full list doesn't mean every source was opened.
-    navigation.navigate('EvidenceDetails', {
-      result,
-      ...(studyContext ? { studyContext } : {}),
-      ...(evidenceTrackingKey
-        ? { evidenceTrackingKey }
-        : {}),
-    });
-  };
 
   //decidedAt: when the device press was seen (study trials), otherwise now
   const handleDecision = async (
@@ -678,9 +664,6 @@ export default function VerificationResultsScreen({
       );
 
       setEvaluationStatus(response.message);
-      setLocalTrialNumber(
-        response.localTrialNumber ?? null,
-      );
       setIsSharingModalVisible(false);
 
       if (
@@ -703,16 +686,14 @@ export default function VerificationResultsScreen({
       if (existing) {
         setRetryRecordId(existing.recordId);
         setEvaluationStatus(
-          'Your original decision was saved locally. Retry the saved submission.',
+          'Saved on this phone. Check the connection and tap Retry.',
         );
       } else {
         evaluationSubmissionAttempted.current = false;
         setDecision(null);
         setSharingIntention(null);
         setEvaluationStatus(
-          error instanceof Error
-            ? `Could not save this decision: ${error.message}`
-            : 'Could not save this decision. Please try again.',
+          'Could not save this decision. Please try again.',
         );
       }
     } finally {
@@ -736,9 +717,6 @@ export default function VerificationResultsScreen({
         await retryEvaluationSubmission(retryRecordId);
 
       setEvaluationStatus(response.message);
-      setLocalTrialNumber(
-        response.localTrialNumber ?? null,
-      );
 
       if (response.serverStatus === 'submitted' || (!studyContext && response.serverStatus === 'not_submitted')) {
         setEvaluationComplete(true);
@@ -746,9 +724,7 @@ export default function VerificationResultsScreen({
       }
     } catch (error) {
       setEvaluationStatus(
-        error instanceof Error
-          ? `Could not retry the saved decision: ${error.message}`
-          : 'Could not retry the saved decision. Please try again.',
+        'Could not send the saved decision. Check the connection and try again.',
       );
     } finally {
       setIsSubmittingEvaluation(false);
@@ -821,11 +797,6 @@ export default function VerificationResultsScreen({
           <Text style={styles.claimText}>
             “{result.originalClaim}”
           </Text>
-          {!studyContext && !isWalkthrough && evaluation?.inputSource === 'ocr' && evaluation.ocrEngine ? (
-            <Text style={styles.claimLabel}>
-              {evaluation.ocrEngine === 'cloud_vision' ? 'Text extracted by Google Cloud Vision' : 'Text extracted by Tesseract'} · Evidence retrieved separately
-            </Text>
-          ) : null}
         </View>
 
         {/* MATCH */}
@@ -890,7 +861,7 @@ export default function VerificationResultsScreen({
 
             <Text style={styles.matchScoreNote}>Wording match, not a truth rating.</Text>
             {showMatchHelp && (
-              <Text style={styles.matchScoreNote}>This compares your wording with claims in the local knowledge base. It does not tell you whether the claim is true.</Text>
+              <Text style={styles.matchScoreNote}>This compares your wording with claims in our claim set. It does not tell you whether the claim is true.</Text>
             )}
 
             {result.matchedClaim && (
@@ -933,7 +904,7 @@ export default function VerificationResultsScreen({
               PUBLISHED FACT-CHECK FOUND
             </Text>
             <Text style={styles.factCheckPublisher}>
-              {result.factCheck.publisher ?? 'A fact-checking organisation'}
+              {result.factCheck.publisher ?? 'A fact-checking organization'}
               {result.factCheck.reviewDate
                 ? ` • ${formatFactCheckDate(result.factCheck.reviewDate)}`
                 : ''}
@@ -973,7 +944,7 @@ export default function VerificationResultsScreen({
             </Text>
             <Text style={styles.sectionSubtitle}>
               {hasEvidence
-                ? 'Sources from the local knowledge base'
+                ? 'Sources from our claim set'
                 : hasPublishedFactCheck
                   ? 'External fact-check available above'
                   : 'No evidence sources available'}
@@ -1127,13 +1098,13 @@ export default function VerificationResultsScreen({
               <View style={{ gap: 8, marginBottom: 12 }}>
                 <Text style={styles.decisionSubtitle}>
                   {normalHardware.connecting ? 'Connecting to the device…' : normalHardware.connected
-                    ? 'Use Trust, Unsure or Don’t Trust on the device or on this screen.'
+                    ? "Use Trust, Unsure, or Don't trust on the device or on this screen."
                     : 'Device unavailable. Use the on-screen buttons.'}
                 </Text>
                 {normalHardware.pending && (
                   <>
                     <Text style={styles.decisionSubtitle}>
-                      Selected: {normalHardware.pending === 'dont_trust' ? 'Don’t Trust' : normalHardware.pending === 'trust' ? 'Trust' : 'Unsure'}. Confirm to save, or change your decision.
+                      Selected: {normalHardware.pending === 'dont_trust' ? "Don't trust" : normalHardware.pending === 'trust' ? 'Trust' : 'Unsure'}. Confirm to save, or change your decision.
                     </Text>
                     <TouchableOpacity accessibilityRole="button" disabled={normalHardware.busy}
                       style={{ padding: 12, borderWidth: 1, borderColor: COLORS.border, borderRadius: 12 }}
@@ -1229,46 +1200,6 @@ export default function VerificationResultsScreen({
 
               <TouchableOpacity
                 activeOpacity={0.8}
-                disabled={Boolean(decision) || normalDecisionBusy || (normalMode && Boolean(normalHardware.finalChoice) && normalHardware.finalChoice !== 'dont_trust')}
-                style={[
-                  styles.decisionButton,
-                  decision === 'dont-trust' &&
-                    styles.dontTrustSelected,
-                ]}
-                onPress={() =>
-                  chooseScreenDecision('dont-trust')
-                }
-              >
-                <View
-                  style={[
-                    styles.decisionIcon,
-                    decision === 'dont-trust' &&
-                      styles.dontTrustIconSelected,
-                  ]}
-                >
-                  <Ionicons
-                    name="close"
-                    size={22}
-                    color={
-                      decision === 'dont-trust'
-                        ? COLORS.white
-                        : '#C24545'
-                    }
-                  />
-                </View>
-                <Text
-                  style={[
-                    styles.decisionButtonText,
-                    decision === 'dont-trust' &&
-                      styles.selectedDecisionText,
-                  ]}
-                >
-                  Don't Trust
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
                 disabled={Boolean(decision) || normalDecisionBusy || (normalMode && Boolean(normalHardware.finalChoice) && normalHardware.finalChoice !== 'unsure')}
                 style={[
                   styles.decisionButton,
@@ -1304,55 +1235,54 @@ export default function VerificationResultsScreen({
                   Unsure
                 </Text>
               </TouchableOpacity>
+
+              <TouchableOpacity
+                activeOpacity={0.8}
+                disabled={Boolean(decision) || normalDecisionBusy || (normalMode && Boolean(normalHardware.finalChoice) && normalHardware.finalChoice !== 'dont_trust')}
+                style={[
+                  styles.decisionButton,
+                  decision === 'dont-trust' &&
+                    styles.dontTrustSelected,
+                ]}
+                onPress={() =>
+                  chooseScreenDecision('dont-trust')
+                }
+              >
+                <View
+                  style={[
+                    styles.decisionIcon,
+                    decision === 'dont-trust' &&
+                      styles.dontTrustIconSelected,
+                  ]}
+                >
+                  <Ionicons
+                    name="close"
+                    size={22}
+                    color={
+                      decision === 'dont-trust'
+                        ? COLORS.white
+                        : '#C24545'
+                    }
+                  />
+                </View>
+                <Text
+                  style={[
+                    styles.decisionButtonText,
+                    decision === 'dont-trust' &&
+                      styles.selectedDecisionText,
+                  ]}
+                >
+                  Don't trust
+                </Text>
+              </TouchableOpacity>
+
             </View>
             )}
           </View>
         )}
 
-        {/* FULL EVIDENCE
-            Hidden in study trials: it shows every source in full without counting any,
-            so participants open each source with "View source", which is what the
-            source-use metric counts (like opening each page in the browser condition). */}
-        {hasEvidence && !studyContext && (
-          <TouchableOpacity
-            activeOpacity={0.88}
-            style={styles.evidenceButtonWrapper}
-            onPress={handleViewFullEvidence}
-          >
-            <LinearGradient
-              colors={['#3478F6', '#2563EB']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.evidenceButton}
-            >
-              <View style={styles.evidenceButtonIcon}>
-                <Ionicons
-                  name="reader-outline"
-                  size={22}
-                  color={COLORS.white}
-                />
-              </View>
-
-              <View style={styles.evidenceButtonTextArea}>
-                <Text style={styles.evidenceButtonText}>
-                  View Full Evidence
-                </Text>
-                <Text style={styles.evidenceButtonSubtitle}>
-                  Explore all sources and evidence details
-                </Text>
-              </View>
-
-              <Ionicons
-                name="arrow-forward"
-                size={21}
-                color={COLORS.white}
-              />
-            </LinearGradient>
-          </TouchableOpacity>
-        )}
-
         {evaluationComplete && decision && (
-          <Text accessibilityLiveRegion="polite" style={styles.evaluationStatus}>Your decision: {decision === "dont-trust" ? "Don’t Trust" : decision === "trust" ? "Trust" : "Unsure"} (saved)</Text>
+          <Text accessibilityLiveRegion="polite" style={styles.evaluationStatus}>Your decision: {decision === "dont-trust" ? "Don't trust" : decision === "trust" ? "Trust" : "Unsure"} (saved)</Text>
         )}
         {evaluationStatus ? (
           <Text
@@ -1370,11 +1300,6 @@ export default function VerificationResultsScreen({
         studyContext?.trialIndex !== undefined ? (
           <Text style={styles.evaluationStatus}>
             Trial {studyContext.trialIndex}
-          </Text>
-        ) : evaluationComplete &&
-          localTrialNumber !== null ? (
-          <Text style={styles.evaluationStatus}>
-            Check {localTrialNumber}
           </Text>
         ) : null}
 
@@ -1394,7 +1319,7 @@ export default function VerificationResultsScreen({
             <Text style={styles.scanAgainPrimaryText}>
               {isSubmittingEvaluation
                 ? 'Retrying saved decision…'
-                : 'Retry Saved Submission'}
+                : 'Retry'}
             </Text>
           </TouchableOpacity>
         ) : null}
@@ -1505,7 +1430,7 @@ export default function VerificationResultsScreen({
                 : tourStep === 'result_source'
                   ? 'Tap the highlighted practice source to inspect its details. This example is not a real publication.'
                   : tourStep === 'result_decision'
-                    ? "You decide: Trust, Don't Trust, or Unsure. Tap one of the highlighted choices based on what you learned."
+                    ? "You decide: Trust, Unsure, or Don't trust. Tap one of the highlighted choices based on what you learned."
                     : 'Great job! You typed a claim, reviewed an example match, inspected a source, and made a decision. Real checks appear in History; this practice did not save one.'
             }
             onContinue={
@@ -1957,7 +1882,7 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
   },
   readMore: {
     color: COLORS.blue,
-    fontSize: 10.5,
+    fontSize: 12,
     fontWeight: '700',
   },
 

@@ -51,7 +51,7 @@ export async function extractTextFromImage(
     } catch {
       return {
         success: false,
-        error: 'The OCR service returned an invalid response.',
+        error: 'FactTrace could not read the photo. Try again.',
       };
     }
 
@@ -60,7 +60,7 @@ export async function extractTextFromImage(
         success: false,
         error: getApiError(
           envelope.error,
-          `OCR request failed with status ${response.status}.`,
+          'FactTrace could not read the photo. Try again.',
         ),
       };
     }
@@ -93,12 +93,11 @@ export async function extractTextFromImage(
       },
     };
   } catch (error) {
+    console.warn("Text reading request failed", error);
     return {
       success: false,
       error:
-        error instanceof Error
-          ? error.message
-          : 'Unable to reach the OCR service.',
+        "Can't reach the FactTrace server. Check the Wi-Fi and try again.",
     };
   }
 }

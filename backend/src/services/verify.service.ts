@@ -37,11 +37,11 @@ function readableDate(isoDate: string | null): string | undefined {
 
 //plain words on how sure the match is, so users can recognise an uncertain match
 function describeMatch(match: MatchResult): string {
-  if (match.status === "MATCH") return `This closely matches a claim in our curated dataset.`;
-  if (match.status === "NO_MATCH") return "We could not find this claim in our curated dataset."; //also used for unknown qr codes
-  if (match.reason === "low_ocr_confidence") return "This matches a claim in our dataset, but the scanned text may have been misread. Check that it is the claim you saw.";
-  if (match.reason === "both") return `This only partly matches a claim in our dataset, and the scanned text may have been misread. Check that it is the claim you saw.`;
-  return `This only partly matches a claim in our dataset. Check that it is the claim you saw.`;
+  if (match.status === "MATCH") return `This closely matches a claim in our claim set.`;
+  if (match.status === "NO_MATCH") return "We could not find this claim in our claim set."; //also used for unknown qr codes
+  if (match.reason === "low_ocr_confidence") return "This matches a claim in our claim set, but the scanned text may have been misread. Check that it is the claim you saw.";
+  if (match.reason === "both") return `This only partly matches a claim in our claim set, and the scanned text may have been misread. Check that it is the claim you saw.`;
+  return `This only partly matches a claim in our claim set. Check that it is the claim you saw.`;
 }
 
 //joins each evidence item with its source into one card, in the frontend's field names
@@ -63,7 +63,7 @@ function toEvidenceCards(claim: ClaimDetail): VerifyEvidence[] {
       summary: e.summary,
       evidenceText: e.summary, //the mock data has one text per evidence, the real database can store a longer one later
       originalUrl: s.url,
-      provenance: `${s.outlet} → FactTrace curated dataset`,
+      provenance: `${s.outlet} → FactTrace claim set`,
       isPrimary: s.isPrimary,
       ...(SHOW_VERDICT_HINTS ? { stance: e.stance } : {}), //hidden in the study: a supports/contradicts line per source works as a verdict
       sourceType: s.type,
@@ -94,12 +94,12 @@ export async function verifyClaim(req: MatchRequest): Promise<VerifyResponse> {
     return {
       ...base,
       datasetNotice: match.factCheck?.found && match.factCheck.url
-        ? "No local claim matched. An external published fact-check was retrieved through Google Fact Check Tools. Review the original article before deciding."
-        : "No local claim matched and no external published fact-check is available in this result. This does not establish whether the claim is true or false.",
+        ? "No claim in our claim set matched. An external published fact-check was retrieved through Google Fact Check Tools. Review the original article before deciding."
+        : "No claim in our claim set matched and no external published fact-check is available in this result. This does not establish whether the claim is true or false.",
       originalClaim: unknownQr ? `QR code: ${req.claimId}` : req.claimText, //never send an empty claim, the screen would show a blank card
       explanation: unknownQr
-        ? "This QR code is not linked to any claim in the curated dataset."
-        : "No closely matching claim or evidence was found in the curated dataset.",
+        ? "This QR code is not linked to any claim in our claim set."
+        : "No closely matching claim or evidence was found in our claim set.",
       evidence: [],
       provenanceSignals: [],
       ...(match.factCheck ? { factCheck: match.factCheck } : {}), //only included once manaal's service fills it

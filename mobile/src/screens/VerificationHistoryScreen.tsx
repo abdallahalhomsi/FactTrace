@@ -133,7 +133,7 @@ export default function VerificationHistoryScreen({
       })
       .catch(error => {
         console.warn(
-          'Could not load verification history.',
+          'Could not load check history.',
           error,
         );
 
@@ -351,7 +351,7 @@ export default function VerificationHistoryScreen({
 
           <View style={styles.headerText}>
             <Text style={styles.title}>
-              Verification History
+              History
             </Text>
 
             <Text style={styles.subtitle}>
@@ -403,7 +403,7 @@ export default function VerificationHistoryScreen({
               <Text
                 style={styles.walkthroughSkipText}
               >
-                Skip Walkthrough
+                Skip walkthrough
               </Text>
             </TouchableOpacity>
           </View>
@@ -424,8 +424,8 @@ export default function VerificationHistoryScreen({
             </Text>
 
             <Text style={styles.stateDescription}>
-              Create an account to save and access your verification history.
-              You can still verify claims as a guest.
+              Create an account to save and access your check history.
+              You can still check claims as a guest.
             </Text>
 
             {!isWalkthrough ? (
@@ -439,7 +439,7 @@ export default function VerificationHistoryScreen({
                 <Text
                   style={styles.primaryButtonText}
                 >
-                  Log In or Create Account
+                  Log in or create account
                 </Text>
               </TouchableOpacity>
             ) : null}
@@ -500,7 +500,7 @@ export default function VerificationHistoryScreen({
             </Text>
 
             <Text style={styles.stateDescription}>
-              Successful verifications will appear here when you’re signed in.
+              Checks will appear here when you're signed in.
             </Text>
 
             {!isWalkthrough ? (
@@ -514,7 +514,7 @@ export default function VerificationHistoryScreen({
                 <Text
                   style={styles.primaryButtonText}
                 >
-                  Verify a claim
+                  Check a claim
                 </Text>
               </TouchableOpacity>
             ) : null}
@@ -534,7 +534,7 @@ export default function VerificationHistoryScreen({
           mode="spotlight"
           step="history"
           targetRef={continueWalkthroughRef}
-          title="Your verification history"
+          title="Your checks"
           message="Real completed checks appear here. The practice check from this walkthrough was not saved. Tap Continue to return to the walkthrough."
           onContinue={() => void returnToWalkthroughHome()}
           onSkip={() => void skipWalkthrough()}
