@@ -57,7 +57,7 @@ function getStatusTheme(
 
     case 'weak_match':
       return {
-        label: 'Similar wording',
+        label: "Similar wording, check it's your claim",
         color: colors.blue,
         backgroundColor: colors.blueLight,
         icon: 'contrast',

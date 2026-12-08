@@ -77,7 +77,7 @@ function getMatchTheme(status: MatchStatus): MatchTheme {
   switch (status) {
     case 'strong_match':
       return {
-        label: 'Close wording match found',
+        label: 'Close wording match',
         icon: 'ellipse',
         title: 'Review the sources',
         description:
@@ -87,7 +87,7 @@ function getMatchTheme(status: MatchStatus): MatchTheme {
 
     case 'weak_match':
       return {
-        label: 'Similar claim found — check wording',
+        label: "Similar wording, check it's your claim",
         icon: 'contrast',
         title: 'Check the matched claim',
         description:
@@ -97,7 +97,7 @@ function getMatchTheme(status: MatchStatus): MatchTheme {
 
     case 'no_match':
       return {
-        label: 'No local match',
+        label: 'Not in our set',
         icon: 'ellipse-outline',
         title: 'No matching claim in our claim set',
         description:
