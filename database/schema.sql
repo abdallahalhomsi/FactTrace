@@ -278,6 +278,7 @@ CREATE TABLE browser_source_coding (
   coder           ENUM('coder1','coder2','final') NOT NULL,
   claim_id        VARCHAR(20)       NULL,
   source_count    TINYINT UNSIGNED  NOT NULL, -- distinct evidence sources inspected before the decision
+  credible_opened BOOLEAN           NULL,     -- evidence reached: at least one credible source opened before the decision
   notes           VARCHAR(500)      NULL,
   coded_at        DATETIME(3)       NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
   PRIMARY KEY (participant_id, trial_index, coder),

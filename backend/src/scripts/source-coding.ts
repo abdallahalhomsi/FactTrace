@@ -23,6 +23,7 @@ const SHEET_COLUMNS = [
   "trial_start_time",
   "decision_time",
   "source_count",
+  "credible_source", //yes or no: at least one credible source opened before the decision (evidence reached)
   "notes",
 ];
 
@@ -92,6 +93,7 @@ async function writeSheets(folder: string) {
         localTime(new Date(t.ended_at)),
         "",
         "",
+        "",
       ].map(csvValue).join(",")
     ),
   ];
@@ -100,14 +102,14 @@ async function writeSheets(folder: string) {
     fs.writeFileSync(file, "﻿" + lines.join("\n") + "\n");
     console.log(`${file}: ${trials.length} trials`);
   }
-  console.log("\nGive each coder their own sheet. They fill in source_count (and notes if unsure) without talking to each other.");
+  console.log("\nGive each coder their own sheet. They fill in source_count, credible_source (yes/no) and notes if unsure, without talking to each other.");
 }
 
 async function importSheet(coder: Coder, file: string) {
   const rows = parseCsv(fs.readFileSync(path.resolve(file), "utf8"));
   const header = rows[0].map((h) => h.trim().toLowerCase());
   const col = (name: string) => header.indexOf(name);
-  for (const required of ["participant_id", "trial_index", "source_count"]) {
+  for (const required of ["participant_id", "trial_index", "source_count", "credible_source"]) {
     if (col(required) < 0) throw new Error(`The sheet has no "${required}" column`);
   }
 
@@ -129,19 +131,44 @@ async function importSheet(coder: Coder, file: string) {
     if (!Number.isInteger(count) || count < 0 || count > 50) { skipped.push(`line ${line}: "${countText}" is not a whole number from 0 to 50`); continue; }
     if (!trial) { skipped.push(`line ${line}: ${participantId} trial ${trialIndex} is not a browser study trial`); continue; }
 
+    //evidence reached: no source opened means no credible source either, so a blank is read as "no" only then
+    const credibleText = (row[col("credible_source")] ?? "").trim().toLowerCase();
+    let credible: number | null = parseYesNo(credibleText);
+    if (credible === null && credibleText === "" && count === 0) credible = 0;
+    if (credible === null) { skipped.push(`line ${line}: credible_source must be yes or no (got "${credibleText}")`); continue; }
+    if (credible === 1 && count === 0) { skipped.push(`line ${line}: credible_source is yes but source_count is 0`); continue; }
+
     //a coder can re-import a corrected sheet: their earlier count for that trial is replaced
     await pool.execute(
-      `INSERT INTO browser_source_coding (participant_id, trial_index, coder, claim_id, source_count, notes)
-       VALUES (?, ?, ?, ?, ?, ?)
-       ON DUPLICATE KEY UPDATE source_count = VALUES(source_count), notes = VALUES(notes),
-         claim_id = VALUES(claim_id), coded_at = CURRENT_TIMESTAMP(3)`,
-      [participantId, trialIndex, coder, trial.claim_id, count, notes || null]
+      `INSERT INTO browser_source_coding (participant_id, trial_index, coder, claim_id, source_count, credible_opened, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
+       ON DUPLICATE KEY UPDATE source_count = VALUES(source_count), credible_opened = VALUES(credible_opened),
+         notes = VALUES(notes), claim_id = VALUES(claim_id), coded_at = CURRENT_TIMESTAMP(3)`,
+      [participantId, trialIndex, coder, trial.claim_id, count, credible, notes || null]
     );
     saved++;
   }
 
   console.log(`${coder}: ${saved} counts saved`);
   if (skipped.length > 0) console.log(`Skipped ${skipped.length}:\n  ${skipped.join("\n  ")}`);
+}
+
+//yes/no cells from the sheet: 1, 0, or null when it is neither
+function parseYesNo(text: string): number | null {
+  if (["yes", "y", "1", "true"].includes(text)) return 1;
+  if (["no", "n", "0", "false"].includes(text)) return 0;
+  return null;
+}
+
+//cohen's kappa for two coders' yes/no codes (Cohen, 1960)
+function cohenKappa(pairs: [number, number][]): number | null {
+  const n = pairs.length;
+  if (n === 0) return null;
+  const observed = pairs.filter(([a, b]) => a === b).length / n;
+  const yes1 = pairs.filter(([a]) => a === 1).length / n;
+  const yes2 = pairs.filter(([, b]) => b === 1).length / n;
+  const expected = yes1 * yes2 + (1 - yes1) * (1 - yes2);
+  return expected === 1 ? null : (observed - expected) / (1 - expected);
 }
 
 //two-way random, absolute agreement, single rater: ICC(2,1) (Shrout & Fleiss, 1979)
@@ -167,13 +194,17 @@ function icc21(pairs: [number, number][]): number | null {
 //counts per trial from the coding table, keyed by participant and trial
 async function codedCounts() {
   const [rows] = await pool.query<RowDataPacket[]>(
-    "SELECT participant_id, trial_index, coder, source_count, notes FROM browser_source_coding"
+    "SELECT participant_id, trial_index, coder, source_count, credible_opened, notes FROM browser_source_coding"
   );
-  const byTrial = new Map<string, Partial<Record<Coder, { count: number; notes: string | null }>>>();
+  const byTrial = new Map<string, Partial<Record<Coder, { count: number; credible: number | null; notes: string | null }>>>();
   for (const r of rows) {
     const key = `${r.participant_id}#${r.trial_index}`;
     const entry = byTrial.get(key) ?? {};
-    entry[r.coder as Coder] = { count: Number(r.source_count), notes: r.notes };
+    entry[r.coder as Coder] = {
+      count: Number(r.source_count),
+      credible: r.credible_opened === null ? null : Number(r.credible_opened),
+      notes: r.notes,
+    };
     byTrial.set(key, entry);
   }
   return byTrial;
@@ -184,6 +215,7 @@ async function agreement() {
   const coded = await codedCounts();
 
   const pairs: [number, number][] = [];
+  const crediblePairs: [number, number][] = [];
   const disagreements: string[] = [];
   const missing: string[] = [];
   const selfVsFinal: [number, number][] = [];
@@ -193,9 +225,13 @@ async function agreement() {
     const c = coded.get(key) ?? {};
     if (c.coder1 && c.coder2) {
       pairs.push([c.coder1.count, c.coder2.count]);
-      if (c.coder1.count !== c.coder2.count) {
-        const final = c.final ? ` → final ${c.final.count}` : " → needs a final count";
-        disagreements.push(`${t.participant_id} trial ${t.trial_index} (${t.claim_id}): coder1 ${c.coder1.count}, coder2 ${c.coder2.count}${final}`);
+      if (c.coder1.credible !== null && c.coder2.credible !== null) crediblePairs.push([c.coder1.credible, c.coder2.credible]);
+      if (c.coder1.count !== c.coder2.count || c.coder1.credible !== c.coder2.credible) {
+        const final = c.final ? ` → final ${c.final.count}, credible ${yesNo(c.final.credible)}` : " → needs a final count";
+        disagreements.push(
+          `${t.participant_id} trial ${t.trial_index} (${t.claim_id}): coder1 ${c.coder1.count}/${yesNo(c.coder1.credible)}, ` +
+          `coder2 ${c.coder2.count}/${yesNo(c.coder2.credible)}${final}`
+        );
       }
     } else {
       missing.push(`${t.participant_id} trial ${t.trial_index}: ${[c.coder1 ? null : "coder1", c.coder2 ? null : "coder2"].filter(Boolean).join(" and ")} missing`);
@@ -212,6 +248,13 @@ async function agreement() {
     console.log(`Exact agreement: ${exact}/${pairs.length} (${((exact / pairs.length) * 100).toFixed(1)}%)`);
     console.log(`Mean absolute difference: ${meanDiff.toFixed(2)} sources`);
     console.log(`ICC(2,1), absolute agreement: ${icc === null ? "not defined (needs at least 2 trials with different counts)" : icc.toFixed(3)}`);
+  }
+  if (crediblePairs.length > 0) {
+    const same = crediblePairs.filter(([a, b]) => a === b).length;
+    const kappa = cohenKappa(crediblePairs);
+    console.log(`Evidence reached (credible source opened), coded by both: ${crediblePairs.length}`);
+    console.log(`  agreement ${same}/${crediblePairs.length} (${((same / crediblePairs.length) * 100).toFixed(1)}%), ` +
+      `Cohen's kappa ${kappa === null ? "not defined (all codes the same)" : kappa.toFixed(3)}`);
   }
   if (disagreements.length > 0) console.log(`\nDisagreements to discuss (${disagreements.length}):\n  ${disagreements.join("\n  ")}`);
   if (missing.length > 0) console.log(`\nNot coded yet (${missing.length}):\n  ${missing.join("\n  ")}`);
@@ -231,17 +274,21 @@ async function finalize() {
   for (const t of trials) {
     const c = coded.get(`${t.participant_id}#${t.trial_index}`) ?? {};
     if (!c.coder1 || !c.coder2 || c.final) continue;
-    if (c.coder1.count === c.coder2.count) {
+    if (c.coder1.count === c.coder2.count && c.coder1.credible === c.coder2.credible) {
       await pool.execute(
-        `INSERT INTO browser_source_coding (participant_id, trial_index, coder, claim_id, source_count, notes)
-         VALUES (?, ?, 'final', ?, ?, 'both coders agreed')`,
-        [t.participant_id, t.trial_index, t.claim_id, c.coder1.count]
+        `INSERT INTO browser_source_coding (participant_id, trial_index, coder, claim_id, source_count, credible_opened, notes)
+         VALUES (?, ?, 'final', ?, ?, ?, 'both coders agreed')`,
+        [t.participant_id, t.trial_index, t.claim_id, c.coder1.count, c.coder1.credible]
       );
       copied++;
     } else open++;
   }
   console.log(`${copied} agreed counts saved as final.`);
   if (open > 0) console.log(`${open} disagreements still need a final count: discuss them, put the agreed numbers in a sheet and run "import final".`);
+}
+
+function yesNo(value: number | null): string {
+  return value === null ? "?" : value === 1 ? "yes" : "no";
 }
 
 async function main() {

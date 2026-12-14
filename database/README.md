@@ -7,6 +7,7 @@ MySQL 8.0.16 or newer (approved by Dr. Göktaş: curated database, no LLM or ML 
 - Content tables (what the app shows): `claims`, `sources`, `claim_sources`, `evidence`, `provenance_signals`
 - Study tables (what the study measures): `study_sessions`, `decisions`, `questionnaire_responses`, `hardware_events`, `browser_source_coding` (browser source counts from the screen recordings, see `docs/source-use-metric.md`)
 - To add `browser_source_coding` to a database created before it existed, without deleting anything: run only its `CREATE TABLE` statement from `schema.sql`
+- To add the evidence-reached column (`credible_opened`) to an existing `browser_source_coding` table: run `iteration4_evidence_reached.sql` once
 - All times are stored in UTC. Connect with the timezone set to UTC (for mysql2: `timezone: "Z"`), otherwise times shift by the laptop's offset.
 
 ## The claims

@@ -21,6 +21,11 @@ Codes already used for testing: P90, P93–P96, P99.
 - [ ] ngrok running, and its URL in `mobile/.env` (see the README)
 - [ ] Expo: `cd mobile` then `npx expo start --clear` (`--clear` makes sure the phone gets the latest code)
 - [ ] Study phone: FactTrace open in Expo Go, Do Not Disturb on, Screen Recording in Control Center, enough storage
+- [ ] Study phone browser (decided 14 Dec 2026 after the findability check; see Drive: 04 User research > Progress Presentation 2 evaluation + solutions):
+  - [ ] bookmark `https://www.google.com/search?hl=en&udm=14&q=` (English, web results only, no AI answers) and start every browser trial from it
+  - [ ] keyboard set to English (a Turkish keyboard's dotless ı causes typos)
+  - [ ] spot check 3 or 4 study claims with the bookmark: no AI answer, results in English, credible evidence still on page 1; record it in the Drive decision doc
+- [ ] Profile → **Light Guide (Study)** set the way the team decided, and the same for every participant
 - [ ] Printed claim cards for the FactTrace trials (the participant scans these with the camera)
 - [ ] ESP32: powered on and connected to the laptop's network; the app shows it as connected before the first trial
 - [ ] Consent form ready, stored separately from the study data
@@ -34,7 +39,7 @@ Codes already used for testing: P90, P93–P96, P99.
 3. **Start the screen recording.**
 4. The participant does all 16 trials (each tool: one practice trial, then 7 claims), deciding on the ESP32 buttons:
    - FactTrace trials: scan the printed card, check the text, open sources, decide, answer the sharing question.
-   - Browser trials: search in the phone's browser, decide, answer the sharing question. Sources are counted from the screen recording, so nothing is typed in.
+   - Browser trials: search from the bookmark (Google only, no AI chatbots or other apps); note it in the problem log if the participant switches to the **All** tab, which brings AI answers back. Decide, answer the sharing question. Sources are counted from the screen recording, so nothing is typed in.
    - After each press the app shows the choice for 5 s with **Wrong button? Undo**. Tell participants in the practice trials that a wrong press can be undone there; the sharing question appears after the 5 s.
 5. After the first tool's block (trial 8): SUS + NASA-TLX about that tool. After trial 16: about the second tool.
 6. **Study complete** → **stop the screen recording** → tap **Show the answers** and go through the debrief with the participant (right answers, reasons and sources; their own choices and score are not shown).
@@ -57,7 +62,7 @@ It checks that the session, all 16 trials (right claim, condition, timing, decis
   - [ ] the recording kept going when the participant switched between FactTrace and the browser
   - [ ] the status bar clock is readable in the video
   - [ ] the video copied to the laptop and plays
-  - [ ] someone counted the sources for one browser trial from the video
+  - [ ] someone counted the sources for one browser trial from the video, and filled in credible_source (yes/no)
   - [ ] no notifications appeared
 - [ ] Ask the participant: anything confusing, slow or annoying?
 

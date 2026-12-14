@@ -19,6 +19,7 @@ const TRIALS_SQL = `
     s.condition_order,
     s.set_order,
     bc.source_count        AS browser_video_source_count,
+    bc.credible_opened     AS browser_video_credible_opened,
     h.match_state          AS light_at_press,
     h.decision             AS device_decision,
     h.trial_started_at     AS t0_trial_started_at,

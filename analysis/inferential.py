@@ -97,6 +97,13 @@ def load(folder: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     is_browser = trials["study_condition"] == "browser"
     trials["browser_self_report_only"] = is_browser & video_sources.isna()
     trials["sources"] = np.where(is_browser, video_sources, app_sources)
+    # evidence reached (descriptive, docs/source-use-metric.md): at least one credible source opened before deciding.
+    # every FactTrace source is from the curated set, so in the app it is "at least one source opened";
+    # in the browser it is the coders' yes/no from the screen recording (missing until coded)
+    video_credible = (pd.to_numeric(trials["browser_video_credible_opened"], errors="coerce")
+                      if "browser_video_credible_opened" in trials else pd.Series(np.nan, index=trials.index))
+    app_reached = (app_sources > 0).astype(float).where(app_sources.notna())
+    trials["evidence_reached"] = np.where(is_browser, video_credible, app_reached)
 
     # block 1 is the tool the participant used first
     first_tool = np.where(trials["condition_order"] == "app_first", "app", "browser")
@@ -125,6 +132,7 @@ def participant_table(trials: pd.DataFrame, questionnaires: pd.DataFrame) -> pd.
             if len(true_g) and len(false_g) else np.nan,
             "time_s": g["time_s"].mean(),
             "sources": g["sources"].mean(),
+            "evidence_reached": g["evidence_reached"].mean(),
         })
     table = pd.DataFrame(rows)
 
@@ -355,6 +363,21 @@ def section_mixed(trials: pd.DataFrame) -> None:
               ["tool_app", "order_browser_first", "block2", "set_b"])
 
 
+def section_evidence_reached(table: pd.DataFrame) -> None:
+    """Descriptive only (not tested): share of trials where a credible source was opened before deciding."""
+    print("-" * 78)
+    print("EVIDENCE REACHED (descriptive): share of trials with at least one credible source opened before deciding")
+    for tool, label in (("app", "FactTrace"), ("browser", "Browser")):
+        values = table.loc[table["tool"] == tool, "evidence_reached"].dropna()
+        if values.empty:
+            print(f"  {label}: no data yet")
+        else:
+            print(f"  {label}: mean {values.mean() * 100:.1f}% of trials (SD {values.std(ddof=1) * 100:.1f}, "
+                  f"n = {len(values)} participants)")
+    print("  Browser values come from the two coders (npm run coding); FactTrace counts any source opened, since all\n"
+          "  FactTrace sources are curated. Reported to show both conditions could reach evidence (PP2 feedback).\n")
+
+
 def main() -> None:
     folder = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "backend" / "exports"
     if not (folder / "trials.csv").exists():
@@ -382,6 +405,7 @@ def main() -> None:
     print("Group sizes: " + ", ".join(f"{o}/{s}: {n}" for (o, s), n in groups.items()) + "\n")
 
     section_paired(table)
+    section_evidence_reached(table)
     section_carryover(table)
     section_first_block(table)
     section_mixed(trials)

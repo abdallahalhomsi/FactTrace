@@ -24,6 +24,18 @@ One definition for both conditions, so FactTrace and the browser baseline can be
 
 **View Full Evidence is hidden during study trials.** It shows every source in full without opening any of them one by one, which would make the FactTrace count too low. Outside the study the button works as before.
 
+## Evidence reached (yes/no per trial)
+
+Added after the PP2 feedback (14 Dec 2026), to show that both conditions could reach the evidence.
+
+**Evidence reached = the participant opened at least one credible source before the final decision.** Same "opened" and "before the decision" rules as source use above.
+
+- **Credible:** a fact checker, an official or government body, an encyclopaedia (such as Britannica), an established news outlet, a research institution or a peer-reviewed source. Wikipedia, Reddit, Quora, social media, blogs and shops do not count. This is the same rule as the findability check (Drive: 04 User research > Progress Presentation 2 evaluation + solutions).
+- **FactTrace:** worked out automatically: every FactTrace source comes from the curated set, so a trial with at least one source opened counts as yes.
+- **Browser:** the two coders add `credible_source` (yes or no) next to `source_count` on the coding sheet. If `source_count` is 0, a blank counts as no. Agreement is reported as Cohen's kappa by `npm run coding -- agreement`, and a trial only becomes final automatically when both the count and the yes/no agree.
+- **Analysis:** descriptive only (share of trials per condition, `analysis/inferential.py`). It is not one of the tested hypotheses.
+- **Existing database:** run `database/iteration4_evidence_reached.sql` once to add the column.
+
 ## Which browser number is used
 
 The **screen-recording count** is the only measure for the browser condition. A self-report can miss pages or list pages that were not really read, and typing each source took 10 to 20 s, which made the browser condition look slower for a reason that is not about the tool (system test #10). A browser trial without a final count is left out of source use, and both analysis scripts warn about it.
@@ -124,5 +136,6 @@ The two coders use these rules separately, without discussing them, and record o
 4. Count each article once per trial, even if it is opened again, or reached through a different link or a mobile or AMP version of the same article.
 5. Two different articles on the same website count as **two** sources.
 6. If a coder cannot tell from the video, write the count they are sure of and add a note.
+7. **credible_source:** write **yes** if at least one counted page is credible (see "Evidence reached" above), otherwise **no**. If unsure about a website, write the answer you are more sure of and name the website in the notes.
 
-After coding, compare the two counts per trial, report agreement (ICC or Cohen's kappa), and settle disagreements by discussion. Delete the recordings once the counts are final (see the privacy procedure).
+After coding, compare the two counts per trial, report agreement (ICC for the counts, Cohen's kappa for credible_source), and settle disagreements by discussion. Delete the recordings once the counts are final (see the privacy procedure).
