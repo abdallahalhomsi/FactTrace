@@ -19,6 +19,7 @@ import { RootStackParamList } from '../navigation/types';
 import { signOut } from '../services/authService';
 import { useAuth } from '../hooks/useAuth';
 import { saveWalkthroughState } from '../services/walkthroughService';
+import { useLightGuideEnabled } from '../services/lightGuideSetting';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
@@ -27,6 +28,8 @@ export default function ProfileScreen({ navigation }: Props) {
   const styles = useMemo(() => createStyles(COLORS), [COLORS]);
 
   const user = useAuth();
+  const { enabled: lightGuideEnabled, setEnabled: setLightGuideEnabled } =
+    useLightGuideEnabled();
 
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -186,6 +189,58 @@ export default function ProfileScreen({ navigation }: Props) {
               size={32}
               color={
                 isDark
+                  ? COLORS.blue
+                  : COLORS.textMuted
+              }
+            />
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          activeOpacity={0.85}
+          accessibilityRole="switch"
+          accessibilityState={{
+            checked: lightGuideEnabled,
+          }}
+          accessibilityLabel="Light guide in the study"
+          accessibilityHint="Shows the Meet the light screen before the FactTrace practice claim and the Light key tab during FactTrace study trials"
+          style={[
+            styles.button,
+            styles.secondaryButton,
+            styles.themeButton,
+          ]}
+          onPress={() =>
+            setLightGuideEnabled(!lightGuideEnabled)
+          }
+        >
+          <View style={styles.themeButtonContent}>
+            <Ionicons
+              name={lightGuideEnabled ? 'bulb' : 'bulb-outline'}
+              size={20}
+              color={COLORS.blue}
+            />
+
+            <View style={styles.themeTextGroup}>
+              <Text style={styles.buttonText}>
+                Light Guide (Study)
+              </Text>
+
+              <Text style={styles.themeState}>
+                {lightGuideEnabled
+                  ? 'On: Meet the light and Light key are shown'
+                  : 'Off: no light guide in study trials'}
+              </Text>
+            </View>
+
+            <Ionicons
+              name={
+                lightGuideEnabled
+                  ? 'toggle'
+                  : 'toggle-outline'
+              }
+              size={32}
+              color={
+                lightGuideEnabled
                   ? COLORS.blue
                   : COLORS.textMuted
               }

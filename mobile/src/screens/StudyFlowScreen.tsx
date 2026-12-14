@@ -63,6 +63,8 @@ import {
 
 import BlockQuestionnaire from '../components/BlockQuestionnaire';
 import StudyDebrief from '../components/StudyDebrief';
+import LightLegendIntro from '../components/light/LightLegendIntro';
+import { useLightGuideEnabled } from '../services/lightGuideSetting';
 
 import {
   endDeviceSession,
@@ -567,6 +569,11 @@ export default function StudyFlowScreen({
       resumedParticipantId,
     ]);
 
+  //light guide (study setting in Profile): "Meet the light" before the FactTrace practice claim
+  const { enabled: lightGuideEnabled } = useLightGuideEnabled();
+  const [lightIntroVisible, setLightIntroVisible] = useState(false);
+  const [lightIntroSeen, setLightIntroSeen] = useState(false);
+
   const nextTrial =
     plan.find(
       trial =>
@@ -1032,13 +1039,25 @@ export default function StudyFlowScreen({
     };
 
   const launchNextTrial =
-    async () => {
+    async (skipLightIntro = false) => {
       if (
         !participantId ||
         !resumedConditionOrder ||
         !nextTrial ||
         isLaunching
       ) {
+        return;
+      }
+
+      //show the light guide once, right before the FactTrace practice claim
+      if (
+        !skipLightIntro &&
+        lightGuideEnabled &&
+        !lightIntroSeen &&
+        nextTrial.condition === 'app' &&
+        nextTrial.isPractice
+      ) {
+        setLightIntroVisible(true);
         return;
       }
 
@@ -1669,6 +1688,18 @@ export default function StudyFlowScreen({
                 order and claim-set order come from the participant number (four
                 counterbalanced groups). The participant information form appears
                 on the next screen before any practice or measured trial.
+              </Text>
+
+              <Text
+                style={
+                  styles.note
+                }
+              >
+                Light guide (Meet the light and Light key):
+                {' '}
+                {lightGuideEnabled ? 'On' : 'Off'}
+                . Change it in Profile before the session; keep it the same for
+                every participant.
               </Text>
 
               <TouchableOpacity
@@ -2537,6 +2568,15 @@ export default function StudyFlowScreen({
           </>
         )}
       </ScrollView>
+
+      <LightLegendIntro
+        visible={lightIntroVisible}
+        onDone={() => {
+          setLightIntroVisible(false);
+          setLightIntroSeen(true);
+          void launchNextTrial(true);
+        }}
+      />
     </SafeAreaView>
   );
 }
