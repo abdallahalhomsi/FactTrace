@@ -22,8 +22,10 @@ What the researchers must do:
 
 - Consent forms are signed on paper (or as a scan) and kept by one named team member, in a separate folder from all study data. They never go into the repository, the shared drive with the data, or the exports folder.
 - **Do not write the participant code on the consent form**, and do not keep a list that links names to codes. The study data then cannot be traced back to a person.
-- Trade-off to agree on as a team: without a name–code link, a participant cannot withdraw their data after leaving, because we cannot find it. If the team wants to allow later withdrawal, keep one name–code list on paper, stored with the consent forms (not with the data), and destroy it when data collection ends. Say which option you chose in the consent form.
+- Withdrawal option: **[team decision — Option A: keep a name–code list until a date, then destroy it; Option B: fully anonymous, withdraw only during the session]**. Fill in once the team decides.
 - The consent form should also ask people with photosensitive epilepsy not to take part (the ESP32 light blinks; see `docs/device-signal-spec.md`).
+- **Consent form contact:** [team email to add] — a shared team address or one member's Sabancı email.
+- **Session location:** [room to add] — where sessions run.
 
 ## 3. Screen recordings deleted after coding
 
@@ -38,7 +40,14 @@ Recordings show everything on the phone screen, so they are the most sensitive d
 |---|---|---|---|
 | P01_browser.mp4 | | | |
 
-## Other places data goes
+## 4. Hardware privacy (ESP32 device)
+
+- The ESP32 device only sends device ID, trial index, and the decision (Trust / Unsure / Don't trust) to the backend. It does not send photos, names, or any personal data.
+- The device has no camera or microphone. Only the physical buttons and the RGB LED are connected.
+- The physical device is only used during the study; it is not connected to any external network other than the study laptop's local network.
+- Photos captured by the study phone are processed in memory by the backend OCR service and are never stored on disk, in the database, or in any export.
+
+## 5. Other places data goes
 
 | Where | What | Action |
 |---|---|---|
@@ -46,6 +55,7 @@ Recordings show everything on the phone screen, so they are the most sensitive d
 | Study laptop: database and `backend/exports/` | All study data (codes only) | Keep only on the study laptop; delete when the course no longer needs it |
 | ngrok | The connection between the phone and the laptop passes through ngrok's servers (encrypted, HTTPS) | Use the HTTPS address only; stop ngrok after each session |
 | Google Cloud Vision | Photos of the printed claim cards, for OCR | Photograph only the claim card, never people; the camera frame crops to the card |
+| Google Fact Check Tools API | The claim text (no photos, no participant data) when a claim is not in the curated database | Text only, no personal identifiers; API key stored in `backend/.env` and never committed |
 
 ## Before the real study starts
 
@@ -53,3 +63,8 @@ Recordings show everything on the phone screen, so they are the most sensitive d
 - [ ] Study phone: no personal account logged in in FactTrace, Do Not Disturb set up
 - [ ] Consent forms printed, and the person who keeps them agreed
 - [ ] The team has agreed on the withdrawal option in section 2
+- [ ] Consent forms and information sheet have: team email, session room, withdrawal option filled in
+- [ ] `FACT_CHECK_API_KEY` set in `backend/.env` and tested with a claim not in the set (TA point 4)
+- [ ] `gcp-key.json` present on the study laptop (Cloud Vision primary engine); `/api/health` shows `cloudVisionKeyFound: true`
+- [ ] No-match fallback verified with a non-set claim (e.g., "Drinking hot water kills the coronavirus")
+- [ ] Link this file in Drive after updating
