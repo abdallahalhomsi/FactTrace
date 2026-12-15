@@ -6,7 +6,7 @@ Written by Ayesha, reviewed and agreed by Manaal (26 Nov 2026). The firmware (`f
 
 ## Purpose of the device
 
-The ESP32 device is where the participant records their decision, and it shows the state of the check without leaving the claim.
+The ESP8266 NodeMCU device is where the participant records their decision, and it shows the state of the check without leaving the claim.
 
 1. **Same decision input in both conditions.** In the FactTrace condition and the browser condition the decision is made with the same three physical buttons, so decision time and the decision itself are recorded the same way. Without the device, the browser condition would need a different input (a form or the experimenter), which would confound the tool comparison.
 2. **Discrete, precise timing.** The device makes the decision a single physical event (t3) that the server timestamps, next to the trial start (t0), scan start (t1) and result shown (t2). This splits time into processing time and evidence-reading time, which a screen tap cannot separate as cleanly.

@@ -27,7 +27,7 @@ Codes already used for testing: P90, P93–P96, P99.
   - [ ] spot check 3 or 4 study claims with the bookmark: no AI answer, results in English, credible evidence still on page 1; record it in the Drive decision doc
 - [ ] Profile → **Light Guide (Study)** set the way the team decided, and the same for every participant
 - [ ] Printed claim cards for the FactTrace trials (the participant scans these with the camera)
-- [ ] ESP32: powered on and connected to the laptop's network; the app shows it as connected before the first trial
+- [ ] ESP8266 NodeMCU device: powered on and connected to the laptop's network; the app shows it as connected before the first trial
 - [ ] Consent form ready, stored separately from the study data
 - [ ] Someone taking notes on problems (see the log at the end)
 
@@ -37,7 +37,7 @@ Codes already used for testing: P90, P93–P96, P99.
    - [ ] Check the group line at the top of the form matches the table above.
 2. The participant fills in the information form → **Save & Start Study**.
 3. **Start the screen recording.**
-4. The participant does all 16 trials (each tool: one practice trial, then 7 claims), deciding on the ESP32 buttons:
+4. The participant does all 16 trials (each tool: one practice trial, then 7 claims), deciding on the ESP8266 NodeMCU device buttons:
    - FactTrace trials: scan the printed card, check the text, open sources, decide, answer the sharing question.
    - Browser trials: search from the bookmark (Google only, no AI chatbots or other apps); note it in the problem log if the participant switches to the **All** tab, which brings AI answers back. Decide, answer the sharing question. Sources are counted from the screen recording, so nothing is typed in.
    - After each press the app shows the choice for 5 s with **Wrong button? Undo**. Tell participants in the practice trials that a wrong press can be undone there; the sharing question appears after the 5 s.
@@ -72,7 +72,7 @@ After all pilot sessions: `npm run export` and look at `exports/trials.csv` to c
 
 | Issue | What happens | Status |
 |---|---|---|
-| ESP32 offline or a press not recorded | The app shows the device as offline; the researcher can switch that trial to the on-screen buttons; `check-participant` warns about missing presses | Check the device's Wi-Fi and server address before the session |
+| ESP8266 NodeMCU device offline or a press not recorded | The app shows the device as offline; the researcher can switch that trial to the on-screen buttons; `check-participant` warns about missing presses | Check the device's Wi-Fi and server address before the session |
 | Expo shows old code | Changes don't appear on the phone | Restart with `npx expo start --clear` |
 | OCR in a web browser | Text extraction fails on the web version | Web only; use the phone |
 

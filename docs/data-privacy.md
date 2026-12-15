@@ -23,7 +23,7 @@ What the researchers must do:
 - Consent forms are signed on paper (or as a scan) and kept by one named team member, in a separate folder from all study data. They never go into the repository, the shared drive with the data, or the exports folder.
 - **Do not write the participant code on the consent form**, and do not keep a list that links names to codes. The study data then cannot be traced back to a person.
 - Withdrawal option: **[team decision — Option A: keep a name–code list until a date, then destroy it; Option B: fully anonymous, withdraw only during the session]**. Fill in once the team decides.
-- The consent form should also ask people with photosensitive epilepsy not to take part (the ESP32 light blinks; see `docs/device-signal-spec.md`).
+- The consent form should also ask people with photosensitive epilepsy not to take part (the device light blinks; see `docs/device-signal-spec.md`).
 - **Consent form contact:** [team email to add] — a shared team address or one member's Sabancı email.
 - **Session location:** [room to add] — where sessions run.
 
@@ -40,9 +40,9 @@ Recordings show everything on the phone screen, so they are the most sensitive d
 |---|---|---|---|
 | P01_browser.mp4 | | | |
 
-## 4. Hardware privacy (ESP32 device)
+## 4. Hardware privacy (ESP8266 NodeMCU device)
 
-- The ESP32 device only sends device ID, trial index, and the decision (Trust / Unsure / Don't trust) to the backend. It does not send photos, names, or any personal data.
+- The device only sends device ID, trial index, and the decision (Trust / Unsure / Don't trust) to the backend. It does not send photos, names, or any personal data.
 - The device has no camera or microphone. Only the physical buttons and the RGB LED are connected.
 - The physical device is only used during the study; it is not connected to any external network other than the study laptop's local network.
 - Photos captured by the study phone are processed in memory by the backend OCR service and are never stored on disk, in the database, or in any export.

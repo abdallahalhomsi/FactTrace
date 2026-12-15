@@ -70,7 +70,7 @@ Study features (FactTrace vs. browser search):
 - SUS and NASA-TLX after each block, saved and scored by the backend
 - Logging of every trial: start, end and duration, claim, decision, sharing intention, sources opened, correctness, match result, OCR errors and retakes, app version
 - Source-use measurement: counted by the app in the FactTrace condition, counted from screen recordings by two coders in the browser condition
-- ESP32 decision device: Trust / Unsure / Don't Trust buttons in both conditions, Undo within 5 s of a press, and an on-screen fallback for the researcher
+- ESP8266 NodeMCU decision device: Trust / Unsure / Don't Trust buttons in both conditions, Undo within 5 s of a press, and an on-screen fallback for the researcher
 - No verdict anywhere in the app: match strength is shown as text similarity ("not a truth rating") in one neutral colour, every result carries the dataset notice, and a published Fact Check on a no match is shown as a source without its rating during the study
 - Debrief at the end of the session: the right answers, with a reason and a source for each claim
 - QR markers on claim cards can be scanned outside study trials (Camera → QR code)
@@ -152,7 +152,7 @@ FactTrace/
 ├── docs/
 │   ├── api-contract.md            endpoints and data formats
 │   ├── architecture.md            hardware → software → interface
-│   ├── device-signal-spec.md      ESP32 light and button behaviour
+│   ├── device-signal-spec.md      device light and button behaviour
 │   ├── claim-set-gold-standard.md how the study claims were chosen and labelled
 │   ├── source-use-metric.md       source-use definition and video coding
 │   ├── data-privacy.md            data handling
@@ -161,7 +161,7 @@ FactTrace/
 │   └── hci-accessibility-review.md
 │
 ├── firmware/
-│   ├── facttrace_device/          ESP32 sketch (secrets.h is gitignored)
+│   ├── facttrace_device/          ESP8266 NodeMCU sketch, also builds for ESP32 (secrets.h is gitignored)
 │   ├── test/                      light-pattern tests
 │   └── wokwi/                     simulator wiring
 │
@@ -788,7 +788,7 @@ GET  /api/claims/:id
 
 `GET /api/study/claims` returns the practice claims and the two study sets (A and B) in order, without answers. The app uses it for the participant flow and sends each `claimId` to `/api/decisions` in both conditions.
 
-`GET /api/study/assignment` returns a participant's counterbalanced group (tool order and claim-set order); the app uses it so the order is never chosen by hand. `POST /api/questionnaires` saves the SUS and NASA-TLX answers after each block. `GET /api/study/debrief` returns the right answer, a one-line reason and the main source for every claim the participant saw, and only once every study claim has a decision (409 `SESSION_NOT_FINISHED` before that); the app shows it on the Study complete screen. The `/api/device/...` endpoints are used by the ESP32 device and the app (see `docs/device-signal-spec.md`).
+`GET /api/study/assignment` returns a participant's counterbalanced group (tool order and claim-set order); the app uses it so the order is never chosen by hand. `POST /api/questionnaires` saves the SUS and NASA-TLX answers after each block. `GET /api/study/debrief` returns the right answer, a one-line reason and the main source for every claim the participant saw, and only once every study claim has a decision (409 `SESSION_NOT_FINISHED` before that); the app shows it on the Study complete screen. The `/api/device/...` endpoints are used by the device and the app (see `docs/device-signal-spec.md`).
 
 ---
 
@@ -959,7 +959,7 @@ npm run test:questionnaire          # SUS and NASA-TLX scoring
 npm run check-participant -- P07    # one participant's saved data
 ```
 
-ESP32 light patterns (no device needed), from the repository root:
+Device light patterns (no device needed), from the repository root:
 
 ```bash
 g++ -std=gnu++17 -o test_signals firmware/test/test_signals.cpp && ./test_signals
@@ -993,7 +993,7 @@ g++ -std=gnu++17 -o test_signals firmware/test/test_signals.cpp && ./test_signal
 - Evidence interface
 - API integration support
 - Browser-search comparison interface
-- Study readiness: SUS and NASA-TLX in the app, counterbalanced claim-set order, logging checks, source-use metric and screen-recording coding, ESP32 check, pilot checklist, system test and data privacy procedure
+- Study readiness: SUS and NASA-TLX in the app, counterbalanced claim-set order, logging checks, source-use metric and screen-recording coding, device check, pilot checklist, system test and data privacy procedure
 
 ## Manal and Ayesha
 
@@ -1030,7 +1030,7 @@ Evaluation measures: truth discernment (with accuracy and Unsure rate), verifica
 | Measure | How it is measured |
 |---|---|
 | Truth discernment | Trust rate for true claims minus trust rate for false and misleading claims; accuracy and Unsure rate are also reported |
-| Verification time | From Start Trial to the final press on the ESP32 buttons, on the server clock (`hardware_events`, t3 − t0), the same in both conditions; `duration_ms` (the app's own time) is used only for a trial without a press |
+| Verification time | From Start Trial to the final press on the device buttons, on the server clock (`hardware_events`, t3 − t0), the same in both conditions; `duration_ms` (the app's own time) is used only for a trial without a press |
 | Source use | Distinct evidence sources inspected before the decision (`docs/source-use-metric.md`); in the browser condition, counted from screen recordings by two coders |
 | Sharing intention | 1–7 rating of how likely the participant would share the claim |
 | Usability | SUS after each block |
@@ -1054,7 +1054,7 @@ One H0 / H1 pair per dependent variable, comparing the two tools within particip
 - 16 claims from the curated dataset: 2 practice claims, Set A (7) and Set B (7). Each set has 3 true and 4 false or misleading claims, with matched topics (`docs/claim-set-gold-standard.md`).
 - FactTrace on the study iPhone (Expo Go), connected to the backend on the study laptop.
 - Printed claim cards for the FactTrace condition.
-- ESP32 decision device with three buttons and a status light (`docs/device-signal-spec.md`).
+- ESP8266 NodeMCU decision device with three buttons and a status light (`docs/device-signal-spec.md`).
 
 ## Trial Procedure
 
@@ -1064,7 +1064,7 @@ One H0 / H1 pair per dependent variable, comparing the two tools within particip
 | 2 | Start Trial | same |
 | 3 | Scan the claim card and check the text | Search in the phone's browser |
 | 4 | Open sources (View source) | Open pages (counted from the screen recording) |
-| 5 | Decide on the ESP32 buttons: Trust, Unsure or Don't Trust | same |
+| 5 | Decide on the device buttons: Trust, Unsure or Don't Trust | same |
 | 6 | Sharing question (1–7) | same |
 
 ## Session Procedure
@@ -1087,7 +1087,7 @@ The step-by-step version for researchers is in `docs/pilot-checklist.md`.
 
 ## Known Limitations
 
-- Phone camera scanning, the physical ESP32 and the screen recording have not yet been tested with the complete study flow; the pilot covers them.
+- Phone camera scanning, the physical device and the screen recording have not yet been tested with the complete study flow; the pilot covers them.
 
 The full list of tested and open issues is in `docs/system-test-pp2.md`.
 
@@ -1111,6 +1111,6 @@ The project is ready for continued interface refinement, dataset development, ev
 
 Next steps:
 
-- Test the physical ESP32 with the complete study flow
+- Test the physical device with the complete study flow
 - Run the 1–3 person pilot (`docs/pilot-checklist.md`)
 - Remove test data before the real study (`docs/data-privacy.md`)
