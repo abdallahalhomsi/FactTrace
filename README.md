@@ -687,7 +687,7 @@ pip install -r analysis/requirements.txt
 python analysis/inferential.py
 ```
 
-Paired tests (t-test or Wilcoxon after a Shapiro-Wilk check) with effect sizes, CIs and Holm correction, carry-over checks, a first-block analysis and mixed-effects models. See `analysis/README.md`.
+Paired tests for the two hypotheses (t-test or Wilcoxon after a Shapiro-Wilk check) and descriptive effect sizes and CIs for the other measures, carry-over checks, a first-block analysis and mixed-effects models. See `analysis/README.md`.
 
 # Verification States
 
@@ -1023,7 +1023,7 @@ Evaluation measures: truth discernment (with accuracy and Unsure rate), verifica
 - Within-subjects: every participant uses both tools.
 - Independent variable: tool (FactTrace, browser search).
 - Counterbalancing: 4 groups crossing tool order (FactTrace first / browser first) with claim-set order (Set A first / Set B first). The group follows from the participant code, using the block-randomised list in `backend/src/config/allocation.ts` (balanced after every 4 participants).
-- One H0 / H1 pair per dependent variable: H0 says the tools do not differ on that measure, H1 says they do.
+- Two hypotheses (truth discernment primary, verification time secondary); the other measures are descriptive (see Hypotheses).
 
 ## Dependent Variables
 
@@ -1038,16 +1038,14 @@ Evaluation measures: truth discernment (with accuracy and Unsure rate), verifica
 
 ## Hypotheses
 
-One H0 / H1 pair per dependent variable, comparing the two tools within participants. H1 states the expected direction; every test is two-sided at α = .05 (more conservative), truth discernment is the primary outcome, and the other five are Holm-corrected as one family (`analysis/inferential.py`).
+Two hypotheses, fixed on 15 Dec 2026 before the pilot, comparing the two tools within participants. H1 states the expected direction; both tests are two-sided at α = .05 (`analysis/inferential.py`).
 
 | | DV | H0 | H1 (expected direction) |
 |---|---|---|---|
-| H1a | Truth discernment | Discernment does not differ between the tools | FactTrace gives higher truth discernment |
-| H1b | Verification time | Time to decision does not differ | FactTrace reduces time to decision |
-| H1c | Source use | Distinct sources inspected do not differ | Source use differs (no direction expected) |
-| H1d | Sharing discernment | Sharing discernment does not differ | FactTrace gives higher sharing discernment |
-| H1e | Usability (SUS) | SUS does not differ | FactTrace has higher SUS |
-| H1f | Workload (NASA-TLX) | Raw TLX does not differ | FactTrace has lower raw TLX |
+| H1 (primary) | Truth discernment | Discernment does not differ between the tools | FactTrace gives higher truth discernment |
+| H2 (secondary) | Verification time | Time to decision does not differ | FactTrace reduces time to decision |
+
+Source use, evidence reached, sharing discernment, SUS, raw NASA-TLX, accuracy and the Unsure rate are reported descriptively: means per tool, the mean difference with its 95% CI and the effect size, without a significance test.
 
 ## Materials
 

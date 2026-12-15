@@ -35,23 +35,24 @@ ALPHA = 0.05
 
 # dependent variables, in the order they are tested and reported
 # name: (column in the participant table, label, primary?)
-# the hypotheses (H1a to H1f in the README and the study design document): H1a is the primary outcome,
-# H1b to H1f are corrected together with Holm; accuracy and Unsure rate are supporting measures,
-# reported with uncorrected p values and labelled as exploratory
+# metrics frozen on 15 Dec 2026, before the pilot (decisions log): two hypotheses only.
+# H1 truth discernment is the primary outcome and H2 verification time the secondary outcome; each is tested
+# two-sided at ALPHA. Every other measure is descriptive: means, the mean difference with its 95% CI and the
+# effect size are reported, but no p value, so they are not read as hypothesis tests.
 DVS = {
-    "truth_discernment": ("H1a  Truth discernment (trust rate true - trust rate false/misleading)", True),
-    "time_s": ("H1b  Verification time per claim (s)", False),
-    "sources": ("H1c  Sources inspected per claim (browser: screen-recording count by two coders)", False),
-    "sharing_discernment": ("H1d  Sharing discernment (mean sharing true - mean sharing false/misleading)", False),
-    "sus": ("H1e  SUS score (0 to 100)", False),
-    "tlx": ("H1f  Raw NASA-TLX (0 to 100)", False),
-    "accuracy": ("Supporting: accuracy (proportion correct, Unsure counts as wrong)", False),
-    "unsure_rate": ("Supporting: Unsure rate", False),
+    "truth_discernment": ("H1  Truth discernment (trust rate true - trust rate false/misleading)", True),
+    "time_s": ("H2  Verification time per claim (s)", False),
+    "sources": ("Descriptive: sources inspected per claim (browser: screen-recording count by two coders)", False),
+    "sharing_discernment": ("Descriptive: sharing discernment (mean sharing true - mean sharing false/misleading)", False),
+    "sus": ("Descriptive: SUS score (0 to 100)", False),
+    "tlx": ("Descriptive: raw NASA-TLX (0 to 100)", False),
+    "accuracy": ("Descriptive: accuracy (proportion correct, Unsure counts as wrong)", False),
+    "unsure_rate": ("Descriptive: Unsure rate", False),
 }
 
-# the Holm family: H1b to H1f; the primary H1a is tested on its own at ALPHA
-HOLM_FAMILY = ["time_s", "sources", "sharing_discernment", "sus", "tlx"]
-EXPLORATORY = ["accuracy", "unsure_rate"]
+# the two tested hypotheses; everything else in DVS is descriptive (no p value printed)
+SECONDARY = ["time_s"]
+TESTED = ["truth_discernment"] + SECONDARY
 
 
 # ---------------------------------------------------------------- loading
@@ -146,18 +147,6 @@ def participant_table(trials: pd.DataFrame, questionnaires: pd.DataFrame) -> pd.
 
 
 # ---------------------------------------------------------------- tests
-
-def holm(pvalues: list[float]) -> list[float]:
-    """Holm-Bonferroni adjusted p values, in the original order."""
-    m = len(pvalues)
-    order = np.argsort(pvalues)
-    adjusted = np.empty(m)
-    running = 0.0
-    for rank, i in enumerate(order):
-        running = max(running, min(1.0, (m - rank) * pvalues[i]))
-        adjusted[i] = running
-    return adjusted.tolist()
-
 
 def hedges_g(a: np.ndarray, b: np.ndarray) -> float:
     na, nb = len(a), len(b)
@@ -257,23 +246,20 @@ def section_paired(table: pd.DataFrame) -> None:
         w = w.dropna(subset=["app", "browser"])
         results[dv] = paired_test(w["app"].to_numpy(float), w["browser"].to_numpy(float))
 
-    family = [dv for dv in HOLM_FAMILY if dv in results and not np.isnan(results[dv]["p"])]
-    for dv, p_adj in zip(family, holm([results[dv]["p"] for dv in family])):
-        results[dv]["p_holm"] = p_adj
-
     for dv, r in results.items():
         label, primary = DVS[dv]
-        print(f"{label}{'  [PRIMARY]' if primary else ''}")
+        tested = dv in TESTED
+        print(f"{label}{'  [PRIMARY]' if primary else '  [SECONDARY]' if tested else ''}")
         print(f"  n = {r['n']} | FactTrace {fmt(r['mean_app'])} | browser {fmt(r['mean_browser'])} | "
               f"difference {fmt(r['mean_diff'])} [95% CI {fmt(r.get('ci_low'))}, {fmt(r.get('ci_high'))}]")
-        print(f"  Shapiro-Wilk on differences p {fmt_p(r.get('shapiro_p', np.nan))} -> {r['test']}, "
-              f"p {fmt_p(r['p'])}" + (f", Holm p {fmt_p(r['p_holm'])}" if "p_holm" in r else
-                                        " (primary, no correction)" if primary else
-                                        " (exploratory, no correction)" if dv in EXPLORATORY else ""))
+        if tested:
+            print(f"  Shapiro-Wilk on differences p {fmt_p(r.get('shapiro_p', np.nan))} -> {r['test']}, "
+                  f"p {fmt_p(r['p'])} (two-sided, alpha {ALPHA})")
         if "effect" in r:
-            print(f"  {r['effect_name']} = {fmt(r['effect'], 2)}")
+            print(f"  {r['effect_name']} = {fmt(r['effect'], 2)}" + ("" if tested else " (descriptive, not tested)"))
         print()
-    print(f"Holm family ({len(family)} tests): {', '.join(family)}\n")
+    print("Tested: H1 truth discernment (primary) and H2 verification time (secondary). "
+          "All other measures are descriptive.\n")
 
 
 def section_carryover(table: pd.DataFrame) -> None:
