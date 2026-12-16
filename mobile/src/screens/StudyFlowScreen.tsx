@@ -2539,8 +2539,8 @@ export default function StudyFlowScreen({
                           styles.note
                         }
                       >
-                        Search for this claim in the phone's browser, as you
-                        normally would, then press a button on the device.
+                        Type what you would search for and tap Search on Google,
+                        then press a button on the device when you have decided.
                       </Text>
                     )
                 }
