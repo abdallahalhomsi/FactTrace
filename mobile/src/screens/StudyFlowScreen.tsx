@@ -65,6 +65,7 @@ import BlockQuestionnaire from '../components/BlockQuestionnaire';
 import StudyDebrief from '../components/StudyDebrief';
 import LightLegendIntro from '../components/light/LightLegendIntro';
 import { useLightGuideEnabled } from '../services/lightGuideSetting';
+import { cardNumberFor } from '../constants/claimCards';
 import KeyboardDoneBar, { KEYBOARD_DONE_ID } from '../components/KeyboardDoneBar';
 
 import {
@@ -582,6 +583,11 @@ export default function StudyFlowScreen({
         completedTrialIndex +
           1,
     );
+  //FactTrace trials show the printed card number instead of the claim text, so the claim is captured from paper
+  const nextCardNumber =
+    nextTrial && nextTrial.condition === 'app'
+      ? cardNumberFor(nextTrial.claim.claimId)
+      : null;
 
   const studyComplete =
     sessionStarted &&
@@ -2415,25 +2421,52 @@ export default function StudyFlowScreen({
                   </Text>
                 </View>
 
-                <Text
-                  style={
-                    styles.claimLabel
-                  }
-                >
-                  Assigned claim
-                </Text>
+                {nextCardNumber !== null ? (
+                  <>
+                    <Text
+                      style={
+                        styles.claimLabel
+                      }
+                    >
+                      Claim card
+                    </Text>
 
-                <Text
-                  style={
-                    styles.claimText
-                  }
-                >
-                  {
-                    nextTrial
-                      .claim
-                      .text
-                  }
-                </Text>
+                    <Text
+                      style={
+                        styles.claimText
+                      }
+                      accessibilityLabel={`Card ${nextCardNumber}`}
+                    >
+                      Card {nextCardNumber}
+                    </Text>
+
+                    <Text style={styles.note}>
+                      Researcher: give the participant card {nextCardNumber} (number on the back), text side up.
+                    </Text>
+                  </>
+                ) : (
+                  <>
+                    <Text
+                      style={
+                        styles.claimLabel
+                      }
+                    >
+                      Assigned claim
+                    </Text>
+
+                    <Text
+                      style={
+                        styles.claimText
+                      }
+                    >
+                      {
+                        nextTrial
+                          .claim
+                          .text
+                      }
+                    </Text>
+                  </>
+                )}
 
                 {nextTrial.isPractice ? (
                   <Text style={styles.note}>Practice: after choosing a decision, you have five seconds to undo a mistaken press. Your decision then becomes final for the study.</Text>
@@ -2457,7 +2490,9 @@ export default function StudyFlowScreen({
                         styles.familiarityQuestion
                       }
                     >
-                      Had you seen or heard this claim before?
+                      {nextCardNumber !== null
+                        ? 'Had you seen or heard the claim on this card before?'
+                        : 'Had you seen or heard this claim before?'}
                     </Text>
 
                     <View
