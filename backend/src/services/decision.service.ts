@@ -40,9 +40,9 @@ export async function recordDecision(input: DecisionRequest): Promise<DecisionRe
         original_ocr_text, text_was_edited, input_source,
         match_status, match_score, weak_reason, weak_match_confirmed,
         fact_check_found, ocr_engine, ocr_error, ocr_confidence, ocr_retakes,
-        decision, sharing_intention, sources_opened, sources_opened_count,
+        decision, sharing_intention, sources_opened, sources_opened_count, browser_searches, browser_search_count,
         started_at, ended_at, duration_ms, correct_answer, was_correct, received_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         decisionId,
         input.clientRecordId ?? null,
@@ -70,6 +70,8 @@ export async function recordDecision(input: DecisionRequest): Promise<DecisionRe
         input.sharingIntention,
         JSON.stringify(input.sourcesOpened),
         server.sourcesOpenedCount,
+        input.browserSearches ? JSON.stringify(input.browserSearches) : null,
+        input.browserSearches ? input.browserSearches.length : null,
         new Date(input.startedAt),
         new Date(input.endedAt),
         server.durationMs,

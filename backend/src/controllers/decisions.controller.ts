@@ -60,6 +60,13 @@ export async function postDecision(req: Request, res: Response): Promise<void> {
     .custom("matchScore", optionalNumber(body.matchScore, 0, 100), "must be a number from 0 to 100 (as returned by /verify) or null")
     .custom("weakMatchConfirmed", optionalBoolean(body.weakMatchConfirmed), "must be true, false or null")
     .custom("factCheckFound", optionalBoolean(body.factCheckFound), "must be true, false or null")
+    .custom(
+      "browserSearches",
+      body.browserSearches === undefined || body.browserSearches === null ||
+        (Array.isArray(body.browserSearches) && body.browserSearches.length <= 50 &&
+          body.browserSearches.every((x) => typeof x === "string" && x.length <= 500)),
+      "must be a list of at most 50 searches, each at most 500 characters",
+    )
     .custom("trialIndex", optionalNumber(body.trialIndex, 1, 999, true), "must be a whole number from 1 to 999")
     .custom("isPractice", optionalBoolean(body.isPractice), "must be true or false")
     .custom(
@@ -103,6 +110,8 @@ export async function postDecision(req: Request, res: Response): Promise<void> {
     weakMatchConfirmed: MATCH_STATUS_TO_BACKEND[String(body.matchStatus)] === "WEAK_MATCH" ? ((body.weakMatchConfirmed as boolean | undefined) ?? null) : null,
     //fact check only runs on no matches, so any other match status stores null
     factCheckFound: MATCH_STATUS_TO_BACKEND[String(body.matchStatus)] === "NO_MATCH" ? ((body.factCheckFound as boolean | undefined) ?? null) : null,
+    //searches only exist in the browser condition, so the app condition always stores null
+    browserSearches: body.condition === "browser" && Array.isArray(body.browserSearches) ? (body.browserSearches as string[]).map((x) => x.trim()) : null,
     clientRecordId: body.clientRecordId as string | undefined,
     trialIndex: body.trialIndex as number | undefined,
     isPractice:

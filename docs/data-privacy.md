@@ -55,6 +55,7 @@ Recordings show everything on the phone screen, so they are the most sensitive d
 | Study laptop: database and `backend/exports/` | All study data (codes only) | Keep only on the study laptop; delete when the course no longer needs it |
 | ngrok | The connection between the phone and the laptop passes through ngrok's servers (encrypted, HTTPS) | Use the HTTPS address only; stop ngrok after each session |
 | Google Cloud Vision | Photos of the printed claim cards, for OCR | Photograph only the claim card, never people; the camera frame crops to the card |
+| Google search (browser trials) | The search the participant types, sent to Google when they tap Search on Google; the same text is saved with the decision (`browser_searches`) | Wording of the claim only; participants are told not to type personal information |
 | Google Fact Check Tools API | The claim text (no photos, no participant data) when a claim is not in the curated database | Text only, no personal identifiers; API key stored in `backend/.env` and never committed |
 
 ## Before the real study starts

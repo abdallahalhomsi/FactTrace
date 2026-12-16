@@ -84,8 +84,14 @@ type BrowserDraft = {
   participantCode: string;
   startedAt: string;
   sources: ConsultedSource[];
+  //study trials: searches started from the app, in order (Search on Google button)
+  searches?: string[];
   studySignature?: string;
 };
+
+//study browser trials open Google in English (hl=en) with web results only (udm=14), so no AI answer
+//gives the verdict (decided 14 Dec 2026 after the findability check; decisions log)
+const STUDY_SEARCH_URL = 'https://www.google.com/search?hl=en&udm=14&q=';
 
 const BROWSER_DRAFT_KEY =
   '@facttrace/browser-comparison/active-draft';
@@ -224,6 +230,10 @@ export default function BrowserComparisonScreen({
     [],
   );
 
+  //study trials: what the participant types before opening Google, and every search they started
+  const [searchQuery, setSearchQuery] = useState('');
+  const [searches, setSearches] = useState<string[]>([]);
+
   const [
     decision,
     setDecision,
@@ -302,6 +312,8 @@ export default function BrowserComparisonScreen({
       setSourceTitle('');
       setSourceUrl('');
       setSources([]);
+      setSearches([]);
+      setSearchQuery('');
       setDecision(null);
       setHasSubmitted(false);
       setRecordIdToRetry(null);
@@ -328,6 +340,8 @@ export default function BrowserComparisonScreen({
     setSourceTitle('');
     setSourceUrl('');
     setSources([]);
+    setSearches([]);
+    setSearchQuery('');
     setDecision(null);
     setHasSubmitted(false);
     setRecordIdToRetry(null);
@@ -410,6 +424,12 @@ export default function BrowserComparisonScreen({
                 typeof source.title ===
                   'string',
             ),
+          );
+
+          setSearches(
+            Array.isArray(draft.searches)
+              ? draft.searches.filter(search => typeof search === 'string')
+              : [],
           );
 
           const saved =
@@ -500,6 +520,7 @@ export default function BrowserComparisonScreen({
       participantCode,
       startedAt,
       sources,
+      searches,
       studySignature:
         signature,
     };
@@ -517,6 +538,7 @@ export default function BrowserComparisonScreen({
     participantCode,
     startedAt,
     sources,
+    searches,
     signature,
     localTrialKey,
     isRestoring,
@@ -594,6 +616,25 @@ export default function BrowserComparisonScreen({
     hasSubmitted,
     recordIdToRetry,
   ]);
+
+  //study trials: open Google with the participant's own search, in English and without AI answers;
+  //every search started here is saved with the decision (browserSearches)
+  const openStudySearch = async () => {
+    const query = searchQuery.trim();
+    if (!query || hasSubmitted) {
+      return;
+    }
+
+    setError(null);
+    setSearches(current => [...current, query].slice(-50));
+
+    try {
+      await Linking.openURL(`${STUDY_SEARCH_URL}${encodeURIComponent(query)}`);
+    } catch (openError) {
+      console.warn('Could not open the browser for the study search.', openError);
+      setError("Couldn't open the browser. Please ask the researcher.");
+    }
+  };
 
   const startTask = () => {
     if (isWalkthrough) {
@@ -975,6 +1016,8 @@ export default function BrowserComparisonScreen({
 
                     claimFamiliarity:
                       studyContext.claimFamiliarity ?? null,
+
+                    browserSearches: searches,
                   }
                 : {}),
             },
@@ -1172,6 +1215,8 @@ export default function BrowserComparisonScreen({
       setSourceTitle('');
       setSourceUrl('');
       setSources([]);
+      setSearches([]);
+      setSearchQuery('');
       setDecision(null);
       setHasSubmitted(false);
       setRecordIdToRetry(null);
@@ -1381,6 +1426,7 @@ export default function BrowserComparisonScreen({
 
         {/* study trials show participant wording only: no claim ids, codes or saving details (system test #12) */}
         {studyContext ? (
+          <>
           <View
             style={styles.notice}
           >
@@ -1392,9 +1438,67 @@ export default function BrowserComparisonScreen({
               {studyContext.isPractice
                 ? 'Practice trial. '
                 : ''}
-              Search for this claim in the phone's browser, as you normally would. When you have decided, press a button on the device.
+              Type what you would search for and tap Search on Google. You can change the search in Google as often as you like. When you have decided, press a button on the device.
             </Text>
           </View>
+
+          <View
+            style={styles.card}
+          >
+            <Text
+              style={
+                styles.sectionTitle
+              }
+            >
+              Search on Google
+            </Text>
+
+            <TextInput
+              style={
+                styles.input
+              }
+              placeholder="Type your search"
+              placeholderTextColor={
+                COLORS.textSecondary
+              }
+              value={searchQuery}
+              onChangeText={
+                setSearchQuery
+              }
+              editable={!hasSubmitted}
+              returnKeyType="search"
+              onSubmitEditing={() =>
+                void openStudySearch()
+              }
+              accessibilityLabel="Your search"
+              maxLength={500}
+            />
+
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel="Search on Google"
+              accessibilityHint="Opens Google in the browser with your search"
+              style={[
+                styles.primaryButton,
+                !searchQuery.trim() || hasSubmitted
+                  ? { opacity: 0.5 }
+                  : null,
+              ]}
+              disabled={!searchQuery.trim() || hasSubmitted}
+              onPress={() =>
+                void openStudySearch()
+              }
+            >
+              <Text
+                style={
+                  styles.primaryButtonText
+                }
+              >
+                Search on Google
+              </Text>
+            </TouchableOpacity>
+          </View>
+          </>
         ) : (
           <View
             style={styles.notice}

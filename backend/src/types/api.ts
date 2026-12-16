@@ -172,6 +172,7 @@ export interface DecisionRequest {
   weakReason?: "low_ocr_confidence" | "low_similarity" | "both" | null; //weakreason from the /verify result
   weakMatchConfirmed?: boolean | null; //answer to "is this the claim you saw?", only on weak matches
   factCheckFound?: boolean | null; //true if the /verify result had factcheck.found true, only on no matches
+  browserSearches?: string[] | null; //browser study trials: searches the participant started from the app (Search on Google), in order
   clientRecordId?: string; //id the app makes for this answer, stops the same answer being saved twice
   trialIndex?: number;
   //true for warm-up claims

@@ -189,6 +189,8 @@ CREATE TABLE decisions (
   sharing_intention    VARCHAR(20)   NOT NULL,
   sources_opened       JSON          NOT NULL,
   sources_opened_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  browser_searches     JSON          NULL, -- browser study trials: searches started from the app (Search on Google), in order
+  browser_search_count SMALLINT UNSIGNED NULL,
   started_at           DATETIME(3)   NOT NULL,
   ended_at             DATETIME(3)   NOT NULL,
   duration_ms          INT UNSIGNED  NOT NULL,

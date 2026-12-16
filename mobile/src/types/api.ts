@@ -89,6 +89,9 @@ export type DecisionRequest = {
   // On a no match: whether the outside fact-check search found anything
   factCheckFound?: boolean | null;
 
+  // Browser study trials: every search the participant started from the app, in order
+  browserSearches?: string[];
+
   startedAt: string;
   endedAt: string;
 };
