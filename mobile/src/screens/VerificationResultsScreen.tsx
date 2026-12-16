@@ -33,8 +33,6 @@ import { useAuth } from '../hooks/useAuth';
 import { saveVerificationHistory } from '../services/historyService';
 import DeviceDecisionPanel from '../components/DeviceDecisionPanel';
 import LightKeyTab from '../components/light/LightKeyTab';
-import LightBulb from '../components/light/LightBulb';
-import { lightStateForMatch } from '../constants/lightStates';
 import { useLightGuideEnabled } from '../services/lightGuideSetting';
 import SharingIntentionModal, {
   SharingIntention,
@@ -163,7 +161,7 @@ export default function VerificationResultsScreen({
   const sourcesAtDecision = useRef<Promise<string[]> | null>(null);
   const evaluation = route.params.evaluation;
   const studyContext = route.params.studyContext;
-  //light guide (study setting in Profile): Light key tab and the device light line, FactTrace study trials only
+  //light guide (study setting in Profile): Light key tab, FactTrace study trials only
   const { enabled: lightGuideEnabled } = useLightGuideEnabled();
   const showLightGuide =
     lightGuideEnabled &&
@@ -861,18 +859,6 @@ export default function VerificationResultsScreen({
               </TouchableOpacity>
             </View>
 
-            {showLightGuide ? (
-              <View style={styles.deviceLightRow}>
-                <LightBulb
-                  color="blue"
-                  pattern={lightStateForMatch(result.matchStatus).pattern}
-                  size={28}
-                />
-                <Text style={styles.deviceLightText}>
-                  Device light: {lightStateForMatch(result.matchStatus).patternText.toLowerCase()}
-                </Text>
-              </View>
-            ) : null}
 
             <Text style={styles.matchTitle}>
               {matchTheme.title}
@@ -1692,17 +1678,6 @@ const createStyles = (COLORS: ThemeColors, isDark: boolean) => StyleSheet.create
     marginTop: -1,
     color: '#C7D6E6',
     fontSize: 14,
-  },
-  deviceLightRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginTop: 10,
-  },
-  deviceLightText: {
-    color: '#DCEBFF',
-    fontSize: 13,
-    fontWeight: '600',
   },
   matchScoreNote: {
     marginTop: 10,
