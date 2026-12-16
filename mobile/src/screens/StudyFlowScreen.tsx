@@ -65,6 +65,7 @@ import BlockQuestionnaire from '../components/BlockQuestionnaire';
 import StudyDebrief from '../components/StudyDebrief';
 import LightLegendIntro from '../components/light/LightLegendIntro';
 import { useLightGuideEnabled } from '../services/lightGuideSetting';
+import KeyboardDoneBar, { KEYBOARD_DONE_ID } from '../components/KeyboardDoneBar';
 
 import {
   endDeviceSession,
@@ -1542,6 +1543,7 @@ export default function StudyFlowScreen({
         }
 
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
       >
         <TouchableOpacity
           style={
@@ -1667,6 +1669,8 @@ export default function StudyFlowScreen({
                 }
 
                 placeholder="P01"
+
+                returnKeyType="done"
 
                 placeholderTextColor={
                   COLORS.textMuted
@@ -1810,6 +1814,8 @@ export default function StudyFlowScreen({
                 }
 
                 keyboardType="number-pad"
+
+                inputAccessoryViewID={KEYBOARD_DONE_ID}
 
                 placeholder="e.g. 21"
 
@@ -2029,6 +2035,8 @@ export default function StudyFlowScreen({
                     autoCorrect
 
                     placeholder="Optional"
+
+                    returnKeyType="done"
 
                     placeholderTextColor={
                       COLORS.textMuted
@@ -2577,6 +2585,7 @@ export default function StudyFlowScreen({
           void launchNextTrial(true);
         }}
       />
+      <KeyboardDoneBar />
     </SafeAreaView>
   );
 }

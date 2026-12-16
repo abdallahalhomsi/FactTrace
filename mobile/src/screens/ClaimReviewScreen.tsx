@@ -59,6 +59,9 @@ import {
 } from '../services/walkthroughData';
 
 import WalkthroughOverlay from '../components/WalkthroughOverlay';
+import KeyboardDoneBar, { KEYBOARD_DONE_ID } from '../components/KeyboardDoneBar';
+import LightKeyTab from '../components/light/LightKeyTab';
+import { useLightGuideEnabled } from '../services/lightGuideSetting';
 
 import {
   getWalkthroughState,
@@ -191,6 +194,12 @@ export default function ClaimReviewScreen({
         ?.walkthrough,
     ) &&
     !studyContext;
+
+  //light guide (study setting in Profile): the Light key tab is also here, because the device light
+  //shows Ready and Checking while the claim is reviewed and checked
+  const { enabled: lightGuideEnabled } = useLightGuideEnabled();
+  const showLightKey =
+    lightGuideEnabled && studyContext?.condition === 'app';
 
   const initialClaim =
     isWalkthrough
@@ -1256,6 +1265,7 @@ export default function ClaimReviewScreen({
           }
 
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
 
           scrollEventThrottle={
             16
@@ -1990,6 +2000,8 @@ export default function ClaimReviewScreen({
 
                     textAlignVertical="top"
 
+                    inputAccessoryViewID={KEYBOARD_DONE_ID}
+
                     maxLength={
                       800
                     }
@@ -2295,6 +2307,8 @@ export default function ClaimReviewScreen({
           }
         />
       ) : null}
+      {showLightKey ? <LightKeyTab /> : null}
+      <KeyboardDoneBar />
     </SafeAreaView>
   );
 }

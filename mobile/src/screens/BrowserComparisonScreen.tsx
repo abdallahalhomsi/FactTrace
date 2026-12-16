@@ -12,6 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import KeyboardDoneBar, { KEYBOARD_DONE_ID } from '../components/KeyboardDoneBar';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -1268,6 +1269,7 @@ export default function BrowserComparisonScreen({
           styles.content
         }
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="interactive"
       >
         <View
           style={styles.header}
@@ -1446,6 +1448,7 @@ export default function BrowserComparisonScreen({
             }
             multiline
             textAlignVertical="top"
+            inputAccessoryViewID={KEYBOARD_DONE_ID}
             accessibilityLabel="Claim to research"
           />
 
@@ -1471,6 +1474,7 @@ export default function BrowserComparisonScreen({
                 }
                 autoCapitalize="characters"
                 accessibilityLabel="Research-issued participant code"
+                returnKeyType="done"
               />
 
               <TouchableOpacity
@@ -1559,6 +1563,7 @@ export default function BrowserComparisonScreen({
                   setSourceTitle
                 }
                 accessibilityLabel="Source title"
+                returnKeyType="done"
               />
 
               <TextInput
@@ -1578,6 +1583,7 @@ export default function BrowserComparisonScreen({
                 autoCapitalize="none"
                 keyboardType="url"
                 accessibilityLabel="Source URL"
+                returnKeyType="done"
               />
 
               <View
@@ -2044,6 +2050,7 @@ export default function BrowserComparisonScreen({
             )
         }
       />
+      <KeyboardDoneBar />
     </SafeAreaView>
   );
 }
