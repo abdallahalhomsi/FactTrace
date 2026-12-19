@@ -92,6 +92,10 @@ export type DecisionRequest = {
   // Browser study trials: every search the participant started from the app, in order
   browserSearches?: string[];
 
+  // Study trials: time the app was in the background (browser or sources) up to the device press, and how often
+  timeOutsideAppMs?: number | null;
+  leftAppCount?: number | null;
+
   startedAt: string;
   endedAt: string;
 };

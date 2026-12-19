@@ -13,7 +13,7 @@ MySQL 8.0.16 or newer (approved by Dr. Göktaş: curated database, no LLM or ML 
 
 ## The claims
 - 50 real claims: 18 true, 16 false, 16 misleading. Each one is checked against fact checks or official sources, has at least 2 sources, and at least one evidence summary taken from a source that was read.
-- `study_set` and `study_position` mark the 16 claims participants see: 2 practice, set A (7) and set B (7), each set 3 true / 2 false / 2 misleading. The other 34 stay in the database as extras and so matching has to pick the right claim among many.
+- `study_set` and `study_position` mark the 12 claims participants see: 2 practice, set A (5) and set B (5), each set 2 true and 3 not true (2 false, 1 misleading). Cut from 16 after the pilot (19 Dec 2026, `iteration6_twelve_claims_time_outside.sql`). The other 38 stay in the database as extras and so matching has to pick the right claim among many.
 - The backend loads all active claims into memory when it starts, so restart it after changing claims.
 - To recreate the database with new claims: `docker compose down -v` then `docker compose up -d` (this deletes saved decisions too).
 

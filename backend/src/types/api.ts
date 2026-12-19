@@ -173,6 +173,8 @@ export interface DecisionRequest {
   weakMatchConfirmed?: boolean | null; //answer to "is this the claim you saw?", only on weak matches
   factCheckFound?: boolean | null; //true if the /verify result had factcheck.found true, only on no matches
   browserSearches?: string[] | null; //browser study trials: searches the participant started from the app (Search on Google), in order
+  timeOutsideAppMs?: number | null; //study trials: time the app was in the background (browser or sources) up to the device press
+  leftAppCount?: number | null; //study trials: how many times the participant left the app during the trial
   clientRecordId?: string; //id the app makes for this answer, stops the same answer being saved twice
   trialIndex?: number;
   //true for warm-up claims

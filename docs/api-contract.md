@@ -296,9 +296,9 @@ The claims participants see, without answers. Use this to run the participant fl
   "setB": [{ "claimId": "claim_16", "text": "...", "position": 1 }, ...]
 }
 ```
-- 2 practice claims (send `isPractice: true`), then 7 claims per set, each set 3 true / 2 false / 2 misleading.
-- Trial order in the app (`mobile/src/utils/studyPlan.ts`): practice 1 with the first tool, block 1 (7 claims), practice 2 with the second tool, block 2 (7 claims). Each tool is practised right before its own block. The set used in each block follows the group's `setOrder`, and the claims inside each set are shuffled per participant (seeded from the participant id, so the order is reproducible; the order actually used is in `trialIndex`).
-- `trialIndex` in `/decisions` counts across both conditions: 1 to 16, with practice at 1 and 9.
+- 2 practice claims (send `isPractice: true`), then 5 claims per set, each set 2 true and 3 not true (cut from 7 after the pilot, 19 Dec 2026).
+- Trial order in the app (`mobile/src/utils/studyPlan.ts`): practice 1 with the first tool, block 1 (5 claims), practice 2 with the second tool, block 2 (5 claims). Each tool is practised right before its own block. The set used in each block follows the group's `setOrder`, and the claims inside each set are shuffled per participant (seeded from the participant id, so the order is reproducible; the order actually used is in `trialIndex`).
+- `trialIndex` in `/decisions` counts across both conditions: 1 to 12, with practice at 1 and 7.
 
 ## Claim ids
 All 50 claims in `database/seed_claims.sql`. Use these ids for QR test codes. The answer column is for the team only; the API never sends it.

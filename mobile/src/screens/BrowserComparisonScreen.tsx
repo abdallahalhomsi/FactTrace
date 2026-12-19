@@ -1,6 +1,10 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
+  outsideAppKey,
+  readOutsideAppTime,
+} from '../utils/outsideAppTimer';
+import {
   Alert,
   Linking,
   Platform,
@@ -1018,6 +1022,14 @@ export default function BrowserComparisonScreen({
                       studyContext.claimFamiliarity ?? null,
 
                     browserSearches: searches,
+
+                    ...readOutsideAppTime(
+                      outsideAppKey(
+                        studyContext.participantId,
+                        studyContext.trialIndex,
+                      ),
+                      endedAt,
+                    ),
                   }
                 : {}),
             },

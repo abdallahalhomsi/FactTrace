@@ -3,6 +3,10 @@ import { useNormalDecision } from '../services/normalHardware';
 
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
+  outsideAppKey,
+  readOutsideAppTime,
+} from '../utils/outsideAppTimer';
+import {
   Linking,
   SafeAreaView,
   ScrollView,
@@ -664,6 +668,13 @@ export default function VerificationResultsScreen({
                 isPractice: studyContext.isPractice,
                 claimFamiliarity:
                   studyContext.claimFamiliarity ?? null,
+                ...readOutsideAppTime(
+                  outsideAppKey(
+                    studyContext.participantId,
+                    studyContext.trialIndex,
+                  ),
+                  verdictSelectedAt.current ?? undefined,
+                ),
               }
             : {}),
         },

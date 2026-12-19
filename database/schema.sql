@@ -191,6 +191,8 @@ CREATE TABLE decisions (
   sources_opened_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   browser_searches     JSON          NULL, -- browser study trials: searches started from the app (Search on Google), in order
   browser_search_count SMALLINT UNSIGNED NULL,
+  time_outside_app_ms  INT UNSIGNED  NULL, -- study trials: time the app was in the background (browser or a source opened) up to the device press
+  left_app_count       SMALLINT UNSIGNED NULL, -- study trials: how many times the participant left the app
   started_at           DATETIME(3)   NOT NULL,
   ended_at             DATETIME(3)   NOT NULL,
   duration_ms          INT UNSIGNED  NOT NULL,

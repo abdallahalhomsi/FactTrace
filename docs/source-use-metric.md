@@ -49,7 +49,7 @@ In the browser condition the participant leaves the app and searches in the phon
 **During the session (example: P07):**
 1. P07 fills in the participant information form.
 2. The researcher swipes down and taps the record button before **Start Trial 1**.
-3. P07 does all 16 trials as normal. The recording captures every website they open.
+3. P07 does all 12 trials as normal. The recording captures every website they open.
 4. At **Study complete**, the researcher stops the recording.
 5. The researcher copies the video to the study laptop with a cable, renames it `P07_browser.mp4` and deletes it from the phone.
 

@@ -67,6 +67,33 @@ Set A has 3 false and 1 misleading; set B has 2 false and 2 misleading. Because 
 
 Not used in the sets: claim_40 (Everest) and claim_41 (Istanbul), because no fact-checker has covered either; claim_45 and claim_52 (see above).
 
+## Cut to 12 claims after the pilot (19 Dec 2026)
+
+The pilot (P81 to P83) showed decision times falling during the session (median 27.6 s per claim in the first half, 22.4 s in the second; block 2 faster in the mixed model) and few sources opened, and participants reported mental fatigue. Each set keeps 5 claims, **2 true and 3 not true (2 false, 1 misleading)**, so the two sets have exactly the same structure. Two practice claims stay (one per tool), so participants see 12 claims.
+
+Removed from the sets (they stay in the database for normal mode):
+
+| Claim | Set | Label | Why this one |
+|---|---|---|---|
+| claim_03 Octopus three hearts | A | true | The only claim the labellers disagreed on for scoring (true vs not true) |
+| claim_05 Venus day vs year | B | true | Its match in set A: surprising science trivia, removed with claim_03 |
+| claim_38 Vitamin C prevents colds | B | misleading | Labellers disagreed on false vs misleading; leaves each set with 2 false and 1 misleading |
+| claim_24 Finland four-day week | A | false | Its matched pair (work) was burnout, which is also matched with processed meat (WHO); removing it keeps one clean pair per topic |
+
+The remaining pairs are matched one to one across the sets:
+
+| Topic | Set A | Set B | Label |
+|---|---|---|---|
+| Policy or official report (true) | claim_11 EU USB-C rule | claim_16 Ozone recovery (UN report) | true |
+| Culture and heritage (true) | claim_09 Göbekli Tepe vs Stonehenge | claim_15 Scotland's unicorn | true |
+| Misattributed quote | claim_33 Einstein insanity quote (false) | claim_32 Marie Antoinette "cake" (misleading) | not true |
+| WHO claim | claim_39 Processed meat = smoking (misleading) | claim_51 Burnout "medical condition" (false) | not true |
+| Viral hoax | claim_31 "Martinelli" WhatsApp video | claim_25 NASA "six days of darkness" | false |
+
+Both independent labellers agreed on every remaining claim, on true vs not true and on the three labels (10 of 10, kappa 1.0). The printed card numbers do not change: cards 4, 6, 12 and 16 are simply not used.
+
+Truth discernment is still trust rate on true claims minus trust rate on not-true claims, now from 2 true and 3 not-true claims per tool. Each participant's score per tool is coarser than with 7 claims; the sample size (N = 24), the counterbalancing and both hypotheses are unchanged.
+
 ## What the app shows at a glance
 
 The app never gives a verdict. For a matched claim it shows the sources, a one-line summary of what each source reports (attributed to the source, without rating labels such as "Rated False"), and factual provenance signals: where the claim comes from, its date, how many independent organisations address it and what kind they are. All signals use the same neutral style, with no warning or positive colours.

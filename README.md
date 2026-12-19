@@ -64,7 +64,7 @@ The main application flow has been tested successfully on a physical iPhone.
 
 Study features (FactTrace vs. browser search):
 
-- Guided participant flow: anonymous participant code, information form, then for each tool one practice trial and a block of 7 claims
+- Guided participant flow: anonymous participant code, information form, then for each tool one practice trial and a block of 5 claims (7 before the pilot)
 - Browser comparison screen for the baseline condition
 - Counterbalancing in 4 groups (tool order × claim-set order), assigned automatically from the participant code
 - SUS and NASA-TLX after each block, saved and scored by the backend
@@ -75,7 +75,7 @@ Study features (FactTrace vs. browser search):
 - Debrief at the end of the session: the right answers, with a reason and a source for each claim
 - QR markers on claim cards can be scanned outside study trials (Camera → QR code)
 
-The complete study session (16 trials and both questionnaires) has also been tested end to end on the web version of the app.
+The complete study session (16 trials at the time, now 12, and both questionnaires) has also been tested end to end on the web version of the app.
 
 ---
 
@@ -657,7 +657,7 @@ cd backend
 npm run check-participant -- P07
 ```
 
-This checks that the session, all 16 trials (claim, condition, timing, decision and scoring), both questionnaires and the device presses are saved. FAIL means something is missing or wrong; WARN means something to look at.
+This checks that the session, all 12 trials (claim, condition, timing, decision and scoring), both questionnaires and the device presses are saved. FAIL means something is missing or wrong; WARN means something to look at.
 
 **Code the browser screen recordings** (after data collection, see `docs/source-use-metric.md`):
 
@@ -821,7 +821,7 @@ Failure responses follow:
 
 The database holds 50 real claims (18 true, 16 false, 16 misleading), each checked against fact checks or official sources. They are in `database/seed_claims.sql`.
 
-16 of them are used in the study: 2 practice claims, set A (7) and set B (7). The other 34 stay in the database as extras and for matching tests.
+12 of them are used in the study: 2 practice claims, set A (5) and set B (5); cut from 16 after the pilot (19 Dec 2026). The other 38 stay in the database as extras and for matching tests.
 
 The full list of claim IDs, with their study set, is in `docs/api-contract.md`.
 
@@ -1049,7 +1049,7 @@ Source use, evidence reached, sharing discernment, SUS, raw NASA-TLX, accuracy a
 
 ## Materials
 
-- 16 claims from the curated dataset: 2 practice claims, Set A (7) and Set B (7). Each set has 3 true and 4 false or misleading claims, with matched topics (`docs/claim-set-gold-standard.md`).
+- 12 claims from the curated dataset: 2 practice claims, Set A (5) and Set B (5). Each set has 2 true and 3 false or misleading claims (cut from 16 after the pilot, 19 Dec 2026), with matched topics (`docs/claim-set-gold-standard.md`).
 - FactTrace on the study iPhone (Expo Go), connected to the backend on the study laptop.
 - Printed claim cards for the FactTrace condition.
 - ESP8266 NodeMCU decision device with three buttons and a status light (`docs/device-signal-spec.md`).
@@ -1071,8 +1071,8 @@ Source use, evidence reached, sharing discernment, SUS, raw NASA-TLX, accuracy a
 2. The researcher enters the participant code; the app loads the group.
 3. Participant information form.
 4. Screen recording starts.
-5. Practice trial with the first tool, then block 1: 7 claims with that tool, then SUS and NASA-TLX.
-6. Practice trial with the second tool, then block 2: 7 claims with that tool and the other claim set, then SUS and NASA-TLX.
+5. Practice trial with the first tool, then block 1: 5 claims with that tool, then SUS and NASA-TLX.
+6. Practice trial with the second tool, then block 2: 5 claims with that tool and the other claim set, then SUS and NASA-TLX.
 7. The claims within each set are in a random order for each participant.
 8. Screen recording stops; the researcher runs `npm run check-participant`.
 

@@ -136,20 +136,24 @@ async function checkParticipant(participantId: string): Promise<number> {
     else ok(`questionnaire block ${block} (${condition}): SUS ${q.sus_score}, TLX ${q.tlx_raw}`);
   }
 
-  //esp32 presses (one per trial once the app is connected to the device)
+  //device presses (one per trial once the app is connected to the device)
   const [presses] = await pool.query<RowDataPacket[]>(
     "SELECT trial_index FROM hardware_events WHERE participant_id = ?", [participantId]
   );
-  if (presses.length === 0) warn("no ESP32 button presses saved (device not used or not connected)");
-  else if (presses.length < plan.length) warn(`ESP32 presses for ${presses.length} of ${plan.length} trials`);
-  else ok(`ESP32 presses for all ${plan.length} trials`);
+  if (presses.length === 0) warn("no device button presses saved (device not used or not connected)");
+  else if (presses.length < plan.length) warn(`device presses for ${presses.length} of ${plan.length} trials`);
+  else ok(`device presses for all ${plan.length} trials`);
 
   //browser source coding from the screen recording (done after data collection)
   const browserTrials = plan.filter((p) => p.condition === "browser" && !p.isPractice).length;
   const [coded] = await pool.query<RowDataPacket[]>(
     "SELECT COUNT(*) AS n FROM browser_source_coding WHERE participant_id = ? AND coder = 'final'", [participantId]
   );
-  console.log(`  info  screen-recording source counts: ${coded[0].n} of ${browserTrials} browser trials coded (coding happens after data collection)`);
+  console.log(`  info  screen-recording source counts: ${coded[0].n} of ${browserTrials} browser trials coded (only if the session was recorded)`);
+
+  //time outside the app (browser or sources), added after the pilot; null for trials saved before the change
+  const timed = decisions.filter((d) => !d.is_practice && d.time_outside_app_ms !== null && d.time_outside_app_ms !== undefined);
+  console.log(`  info  time outside the app logged for ${timed.length} of ${plan.filter((p) => !p.isPractice).length} real trials`);
 
   console.log(fails === 0 ? `  RESULT: complete${warns > 0 ? `, ${warns} warning(s) to look at` : ""}` : `  RESULT: ${fails} problem(s)`);
   return fails;

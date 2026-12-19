@@ -67,6 +67,8 @@ export async function postDecision(req: Request, res: Response): Promise<void> {
           body.browserSearches.every((x) => typeof x === "string" && x.length <= 500)),
       "must be a list of at most 50 searches, each at most 500 characters",
     )
+    .custom("timeOutsideAppMs", optionalNumber(body.timeOutsideAppMs, 0, 86_400_000, true), "must be a whole number of milliseconds or null")
+    .custom("leftAppCount", optionalNumber(body.leftAppCount, 0, 1000, true), "must be a whole number from 0 to 1000 or null")
     .custom("trialIndex", optionalNumber(body.trialIndex, 1, 999, true), "must be a whole number from 1 to 999")
     .custom("isPractice", optionalBoolean(body.isPractice), "must be true or false")
     .custom(
@@ -112,6 +114,9 @@ export async function postDecision(req: Request, res: Response): Promise<void> {
     factCheckFound: MATCH_STATUS_TO_BACKEND[String(body.matchStatus)] === "NO_MATCH" ? ((body.factCheckFound as boolean | undefined) ?? null) : null,
     //searches only exist in the browser condition, so the app condition always stores null
     browserSearches: body.condition === "browser" && Array.isArray(body.browserSearches) ? (body.browserSearches as string[]).map((x) => x.trim()) : null,
+    //time outside the app is only measured in study trials (trial index set), normal mode stores null
+    timeOutsideAppMs: body.trialIndex !== undefined && body.trialIndex !== null ? ((body.timeOutsideAppMs as number | undefined) ?? null) : null,
+    leftAppCount: body.trialIndex !== undefined && body.trialIndex !== null ? ((body.leftAppCount as number | undefined) ?? null) : null,
     clientRecordId: body.clientRecordId as string | undefined,
     trialIndex: body.trialIndex as number | undefined,
     isPractice:

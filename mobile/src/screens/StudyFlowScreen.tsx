@@ -5,6 +5,10 @@ import React, {
 } from 'react';
 
 import {
+  outsideAppKey,
+  startOutsideAppTimer,
+} from '../utils/outsideAppTimer';
+import {
   ActivityIndicator,
   Alert,
   SafeAreaView,
@@ -1159,6 +1163,14 @@ export default function StudyFlowScreen({
       //the trial clock starts once the device is ready
       studyContext.startedAt =
         new Date().toISOString();
+
+      //time outside the app (browser or sources) is counted from here to the device press
+      startOutsideAppTimer(
+        outsideAppKey(
+          participantId,
+          nextTrial.trialIndex,
+        ),
+      );
 
       if (
         nextTrial.condition ===

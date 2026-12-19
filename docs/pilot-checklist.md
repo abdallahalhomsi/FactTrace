@@ -37,7 +37,7 @@ Codes already used for testing: P90, P93–P96, P99.
    - [ ] Check the group line at the top of the form matches the table above.
 2. The participant fills in the information form → **Save & Start Study**.
 3. **Start the screen recording.**
-4. The participant does all 16 trials (each tool: one practice trial, then 7 claims), deciding on the ESP8266 NodeMCU device buttons:
+4. The participant does all 12 trials (each tool: one practice trial, then 5 claims), deciding on the ESP8266 NodeMCU device buttons:
    - FactTrace trials: scan the printed card, check the text, open sources, decide, answer the sharing question.
    - Browser trials: the participant types a search in the app and taps **Search on Google** (Google only, no AI chatbots or other apps); they can change the search in Google. Note it in the problem log if the participant switches to the **All** tab, which brings AI answers back. Decide, answer the sharing question. Sources are counted from the screen recording, so nothing is typed in.
    - After each press the app shows the choice for 5 s with **Wrong button? Undo**. Tell participants in the practice trials that a wrong press can be undone there; the sharing question appears after the 5 s.
@@ -55,7 +55,7 @@ From the `backend` folder:
 npm run check-participant -- P81
 ```
 
-It checks that the session, all 16 trials (right claim, condition, timing, decision, scoring), both questionnaires and the device presses are saved. **FAIL** means something is missing or wrong. **WARN** means something to look at (e.g. a trial under 3 seconds, or no sources opened).
+It checks that the session, all 12 trials (right claim, condition, timing, decision, scoring), both questionnaires and the device presses are saved. **FAIL** means something is missing or wrong. **WARN** means something to look at (e.g. a trial under 3 seconds, or no sources opened).
 
 - [ ] `check-participant` shows no FAIL
 - [ ] Screen-recording check (first pilot session; see `docs/source-use-metric.md`, "Not tested yet"):

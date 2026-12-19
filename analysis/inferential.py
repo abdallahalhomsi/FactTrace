@@ -43,6 +43,8 @@ DVS = {
     "truth_discernment": ("H1  Truth discernment (trust rate true - trust rate false/misleading)", True),
     "time_s": ("H2  Verification time per claim (s)", False),
     "sources": ("Descriptive: sources inspected per claim (browser: screen-recording count by two coders)", False),
+    "time_outside_s": ("Descriptive: time outside the app per claim (s; browser or sources, up to the press)", False),
+    "left_app": ("Descriptive: times the participant left the app per claim", False),
     "sharing_discernment": ("Descriptive: sharing discernment (mean sharing true - mean sharing false/misleading)", False),
     "sus": ("Descriptive: SUS score (0 to 100)", False),
     "tlx": ("Descriptive: raw NASA-TLX (0 to 100)", False),
@@ -106,6 +108,13 @@ def load(folder: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
     app_reached = (app_sources > 0).astype(float).where(app_sources.notna())
     trials["evidence_reached"] = np.where(is_browser, video_credible, app_reached)
 
+    # time outside the app (added after the pilot, 19 Dec 2026): the app is in the background while the participant
+    # is in the browser or on a source page; counted up to the device press; missing for trials before the change
+    trials["time_outside_s"] = (pd.to_numeric(trials["time_outside_app_ms"], errors="coerce") / 1000
+                                if "time_outside_app_ms" in trials else np.nan)
+    trials["left_app"] = (pd.to_numeric(trials["left_app_count"], errors="coerce")
+                          if "left_app_count" in trials else np.nan)
+
     # block 1 is the tool the participant used first
     first_tool = np.where(trials["condition_order"] == "app_first", "app", "browser")
     trials["block"] = np.where(trials["tool"] == first_tool, 1, 2)
@@ -133,6 +142,8 @@ def participant_table(trials: pd.DataFrame, questionnaires: pd.DataFrame) -> pd.
             if len(true_g) and len(false_g) else np.nan,
             "time_s": g["time_s"].mean(),
             "sources": g["sources"].mean(),
+            "time_outside_s": g["time_outside_s"].mean(),
+            "left_app": g["left_app"].mean(),
             "evidence_reached": g["evidence_reached"].mean(),
         })
     table = pd.DataFrame(rows)
