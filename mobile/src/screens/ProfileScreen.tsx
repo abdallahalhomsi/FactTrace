@@ -20,6 +20,7 @@ import { signOut } from '../services/authService';
 import { useAuth } from '../hooks/useAuth';
 import { saveWalkthroughState } from '../services/walkthroughService';
 import { useLightGuideEnabled } from '../services/lightGuideSetting';
+import LightLegendIntro from '../components/light/LightLegendIntro';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
@@ -32,6 +33,8 @@ export default function ProfileScreen({ navigation }: Props) {
     useLightGuideEnabled();
 
   const [isSigningOut, setIsSigningOut] = useState(false);
+  //Meet the light can be opened from here at any time
+  const [lightIntroVisible, setLightIntroVisible] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSignOut = async () => {
@@ -202,8 +205,8 @@ export default function ProfileScreen({ navigation }: Props) {
           accessibilityState={{
             checked: lightGuideEnabled,
           }}
-          accessibilityLabel="Light guide in the study"
-          accessibilityHint="Shows the Meet the light screen before the FactTrace practice claim and the Light key tab during FactTrace study trials"
+          accessibilityLabel="Light guide"
+          accessibilityHint="Shows the Meet the light screen before the first scan and before the FactTrace practice claim, and the Light key tab on the review and results screens"
           style={[
             styles.button,
             styles.secondaryButton,
@@ -222,13 +225,13 @@ export default function ProfileScreen({ navigation }: Props) {
 
             <View style={styles.themeTextGroup}>
               <Text style={styles.buttonText}>
-                Light Guide (Study)
+                Light Guide
               </Text>
 
               <Text style={styles.themeState}>
                 {lightGuideEnabled
                   ? 'On: Meet the light and Light key are shown'
-                  : 'Off: no light guide in study trials'}
+                  : 'Off: no light guide in scans or study trials'}
               </Text>
             </View>
 
@@ -260,6 +263,22 @@ export default function ProfileScreen({ navigation }: Props) {
         >
           <Text style={styles.buttonText}>
             Replay Walkthrough
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          activeOpacity={0.85}
+          accessibilityRole="button"
+          accessibilityLabel="Meet the light"
+          accessibilityHint="Shows what each device light means"
+          style={[
+            styles.button,
+            styles.secondaryButton,
+          ]}
+          onPress={() => setLightIntroVisible(true)}
+        >
+          <Text style={styles.buttonText}>
+            Meet the Light
           </Text>
         </TouchableOpacity>
 
@@ -332,6 +351,11 @@ export default function ProfileScreen({ navigation }: Props) {
           </>
         )}
       </ScrollView>
+
+      <LightLegendIntro
+        visible={lightIntroVisible}
+        onDone={() => setLightIntroVisible(false)}
+      />
     </SafeAreaView>
   );
 }

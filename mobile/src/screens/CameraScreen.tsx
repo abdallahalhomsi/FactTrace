@@ -1,4 +1,10 @@
 import { useNormalLight } from '../services/normalHardware';
+import LightLegendIntro from '../components/light/LightLegendIntro';
+import {
+  getNormalIntroSeen,
+  setNormalIntroSeen,
+  useLightGuideEnabled,
+} from '../services/lightGuideSetting';
 import React, {
   useEffect,
   useMemo,
@@ -226,6 +232,20 @@ export default function CameraScreen() {
     useState(false);
 
   useNormalLight(!studyContext, isCheckingQr || isCapturing ? 'processing' : 'ready');
+
+  //normal mode: show Meet the light once before the first scan when the light guide is on
+  const { enabled: lightGuideEnabled, ready: lightGuideReady } = useLightGuideEnabled();
+  const [normalIntroVisible, setNormalIntroVisible] = useState(false);
+  useEffect(() => {
+    if (studyContext || !lightGuideReady || !lightGuideEnabled) return;
+    let active = true;
+    void getNormalIntroSeen().then(seen => {
+      if (active && !seen) setNormalIntroVisible(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [studyContext, lightGuideReady, lightGuideEnabled]);
 
   //the camera reports the same code many times a second: handle one at a time
   const qrLock = useRef(false);
@@ -910,6 +930,14 @@ export default function CameraScreen() {
           ) : null}
         </View>
       </SafeAreaView>
+
+      <LightLegendIntro
+        visible={normalIntroVisible}
+        onDone={() => {
+          setNormalIntroVisible(false);
+          void setNormalIntroSeen(true);
+        }}
+      />
     </View>
   );
 }

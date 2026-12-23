@@ -1,5 +1,5 @@
 import { useIsFocused } from '@react-navigation/native';
-import { useNormalDecision } from '../services/normalHardware';
+import { useNormalDecision, useNormalLight } from '../services/normalHardware';
 
 import React, { useEffect, useRef, useState, useMemo } from 'react';
 import {
@@ -165,11 +165,12 @@ export default function VerificationResultsScreen({
   const sourcesAtDecision = useRef<Promise<string[]> | null>(null);
   const evaluation = route.params.evaluation;
   const studyContext = route.params.studyContext;
-  //light guide (study setting in Profile): Light key tab, FactTrace study trials only
+  //light guide (setting in Profile): Light key tab in normal mode and in FactTrace study trials,
+  //not in browser trials or the walkthrough
   const { enabled: lightGuideEnabled } = useLightGuideEnabled();
   const showLightGuide =
     lightGuideEnabled &&
-    studyContext?.condition === 'app' &&
+    (!studyContext || studyContext.condition === 'app') &&
     !route.params.walkthrough;
   const hasEvaluation = Boolean(evaluation) && !isWalkthrough;
   //study trials take the decision from the device buttons, the same input as the browser condition
@@ -561,8 +562,17 @@ export default function VerificationResultsScreen({
   const stack = navigation.getState();
   const evidenceOpen = stack.routes[stack.index]?.name === 'EvidenceDetails' && stack.routes[stack.index - 1]?.key === route.key;
   const normalMode = !studyContext && hasEvaluation && !isWalkthrough;
+  //normal mode: no match, no evidence and no published fact-check means there is nothing to judge from,
+  //so no decision is asked for or recorded (screen or device). Study trials are not affected.
+  const normalNoDecision =
+    normalMode &&
+    result.matchStatus === 'no_match' &&
+    !hasEvidence &&
+    !hasPublishedFactCheck;
+  //the device still shows the no match light, but takes no decision
+  useNormalLight(normalNoDecision && resultFocused, 'no_match');
   const normalHardware = useNormalDecision(
-    normalMode && !evaluationComplete && (resultFocused || evidenceOpen),
+    normalMode && !normalNoDecision && !evaluationComplete && (resultFocused || evidenceOpen),
     result.matchStatus,
     (value, decidedAt) => void handleDecision(value === 'dont_trust' ? 'dont-trust' : value, decidedAt),
   );
@@ -1091,8 +1101,26 @@ export default function VerificationResultsScreen({
           </View>
         ) : null}
 
+        {/* NO DECISION: normal mode, nothing to judge from */}
+        {normalNoDecision ? (
+          <View
+            style={styles.noticeBox}
+            accessible
+            accessibilityLabel="No decision is recorded for this claim because FactTrace found no evidence for it. Check other sources, or scan another claim."
+          >
+            <Ionicons
+              name="information-circle-outline"
+              size={20}
+              color={COLORS.blue}
+            />
+            <Text style={styles.noticeText}>
+              No decision is recorded for this claim because FactTrace found no evidence for it. Check other sources, or scan another claim.
+            </Text>
+          </View>
+        ) : null}
+
         {/* DECISION */}
-        {(hasEvaluation || isWalkthrough) && (
+        {(hasEvaluation || isWalkthrough) && !normalNoDecision && (
           <View
             ref={decisionTargetRef}
             collapsable={false}
@@ -1345,7 +1373,7 @@ export default function VerificationResultsScreen({
         ) : null}
 
         {!isWalkthrough &&
-          (!hasEvaluation || evaluationComplete) && (
+          (!hasEvaluation || evaluationComplete || normalNoDecision) && (
             <>
               {!studyContext ? (
                 <TouchableOpacity

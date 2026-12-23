@@ -195,11 +195,13 @@ export default function ClaimReviewScreen({
     ) &&
     !studyContext;
 
-  //light guide (study setting in Profile): the Light key tab is also here, because the device light
-  //shows Ready and Checking while the claim is reviewed and checked
+  //light guide (setting in Profile): the Light key tab is also here, because the device light
+  //shows Ready and Checking while the claim is reviewed and checked (normal mode and FactTrace trials)
   const { enabled: lightGuideEnabled } = useLightGuideEnabled();
   const showLightKey =
-    lightGuideEnabled && studyContext?.condition === 'app';
+    lightGuideEnabled &&
+    (!studyContext || studyContext.condition === 'app') &&
+    !isWalkthrough;
 
   const initialClaim =
     isWalkthrough
